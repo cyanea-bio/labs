@@ -1034,7 +1034,7 @@ version = "0.1.1"
 dependencies = [
  "criterion",
  "cyanea-core",
- "ndarray 0.16.1",
+ "ndarray 0.17.2",
  "rayon",
  "serde",
 ]
@@ -1057,7 +1057,7 @@ dependencies = [
  "cyanea-ml",
  "cyanea-stats",
  "hdf5-metno",
- "ndarray 0.16.1",
+ "ndarray 0.17.2",
  "serde",
  "serde_json",
  "tempfile",
@@ -1121,7 +1121,7 @@ version = "0.1.1"
 dependencies = [
  "criterion",
  "cyanea-core",
- "ndarray 0.16.1",
+ "ndarray 0.17.2",
  "proptest",
  "rayon",
  "serde",

@@ -250,7 +250,7 @@ impl GeneticCode {
     /// Incomplete trailing codons are ignored.
     pub fn translate_sequence(&self, seq: &[u8]) -> Vec<u8> {
         let mut protein = Vec::with_capacity(seq.len() / 3);
-        for codon in seq.chunks_exact(3) {
+        for codon in seq.as_chunks::<3>().0 {
             match self.translate_codon(codon) {
                 Some(aa) => protein.push(aa),
                 None => break,
@@ -265,7 +265,7 @@ impl GeneticCode {
     /// Incomplete trailing codons are ignored.
     pub fn translate_sequence_full(&self, seq: &[u8]) -> Vec<u8> {
         let mut protein = Vec::with_capacity(seq.len() / 3);
-        for codon in seq.chunks_exact(3) {
+        for codon in seq.as_chunks::<3>().0 {
             if let Some(idx) = codon_index(codon) {
                 protein.push(self.table[idx]);
             }
@@ -345,7 +345,7 @@ impl CodonUsage {
     pub fn from_sequence(seq: &[u8]) -> Self {
         let mut counts = [0u64; 64];
         let mut total = 0u64;
-        for codon in seq.chunks_exact(3) {
+        for codon in seq.as_chunks::<3>().0 {
             if let Some(idx) = codon_index(codon) {
                 counts[idx] += 1;
                 total += 1;
@@ -463,7 +463,7 @@ pub fn codon_adaptation_index(
     let mut log_sum = 0.0f64;
     let mut n = 0u64;
 
-    for codon in query.chunks_exact(3) {
+    for codon in query.as_chunks::<3>().0 {
         if let Some(idx) = codon_index(codon) {
             let aa = code.aa_at(idx);
             if aa == b'*' {
@@ -541,7 +541,7 @@ pub fn count_syn_nonsyn_sites(seq: &[u8], code: &GeneticCode) -> (f64, f64) {
     let mut nonsyn = 0.0f64;
     let bases: [u8; 4] = *b"ACGT";
 
-    for codon in seq.chunks_exact(3) {
+    for codon in seq.as_chunks::<3>().0 {
         let idx = match codon_index(codon) {
             Some(i) => i,
             None => continue,
