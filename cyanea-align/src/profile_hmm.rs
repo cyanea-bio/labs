@@ -506,17 +506,17 @@ impl ProfileHmm {
         }
 
         // Step 5: entry/exit
-        let entry;
-        let exit;
-        if config.local_mode {
+        let (entry, exit) = if config.local_mode {
             let uniform_entry = (1.0 / profile_len as f64).ln();
-            entry = vec![uniform_entry; profile_len];
-            exit = vec![uniform_entry; profile_len];
+            (
+                vec![uniform_entry; profile_len],
+                vec![uniform_entry; profile_len],
+            )
         } else {
-            entry = (0..profile_len)
+            let entry = (0..profile_len)
                 .map(|i| if i == 0 { 0.0 } else { f64::NEG_INFINITY })
                 .collect();
-            exit = (0..profile_len)
+            let exit = (0..profile_len)
                 .map(|i| {
                     if i == profile_len - 1 {
                         0.0
@@ -525,7 +525,8 @@ impl ProfileHmm {
                     }
                 })
                 .collect();
-        }
+            (entry, exit)
+        };
 
         Ok(Self {
             profile_len,

@@ -64,7 +64,7 @@ All crates are complete. Each has `docs/API.md` (full API reference), `docs/GUID
 - `cram` — CRAM alignment format in cyanea-io (implies `sam`, noodles-cram 0.72)
 - `single-cell` — Single-cell analysis pipeline in cyanea-omics (HVG, normalize, Leiden/Louvain, diffusion map, DPT, PAGA, RNA velocity, markers, Harmony/ComBat/MNN; requires cyanea-stats + cyanea-ml)
 - `fcs` — FCS flow cytometry format (2.0/3.0/3.1) in cyanea-io
-- `parquet` — Apache Parquet columnar format in cyanea-io (implies `vcf`, `bed`; arrow/parquet 54)
+- `parquet` — Apache Parquet columnar format in cyanea-io (implies `vcf`, `bed`; arrow/parquet 60)
 
 ### Code patterns
 - Each alignment module (NW, SW, semi-global, seed-extend) has its own private `push_cigar` helper
