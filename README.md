@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://github.com/cyanea-bio/labs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/cyanea-bio/labs/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-5B3FD9?style=flat-square"></a>
-  <a href="rust-toolchain.toml"><img alt="Rust 1.93" src="https://img.shields.io/badge/rust-1.93-5B3FD9?style=flat-square&logo=rust&logoColor=white"></a>
+  <a href="rust-toolchain.toml"><img alt="Rust 1.100" src="https://img.shields.io/badge/rust-1.100-5B3FD9?style=flat-square&logo=rust&logoColor=white"></a>
 </p>
 
 <p align="center">

@@ -496,15 +496,7 @@ fn normal_quantile(p: f64) -> f64 {
     if (p - 0.5).abs() < 1e-15 {
         return 0.0;
     }
-    let sign;
-    let pp;
-    if p < 0.5 {
-        pp = p;
-        sign = -1.0;
-    } else {
-        pp = 1.0 - p;
-        sign = 1.0;
-    };
+    let (sign, pp) = if p < 0.5 { (-1.0, p) } else { (1.0, 1.0 - p) };
     let t = (-2.0 * pp.ln()).sqrt();
     let c0 = 2.515517;
     let c1 = 0.802853;
