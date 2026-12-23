@@ -37,7 +37,7 @@ fn parse_strand_mode(s: &str) -> PyResult<cyanea_omics::StrandMode> {
 // ---------------------------------------------------------------------------
 
 /// A genomic interval.
-#[pyclass(frozen, get_all)]
+#[pyclass(frozen, get_all, from_py_object)]
 #[derive(Clone)]
 pub struct PyGenomicInterval {
     pub chrom: String,

@@ -96,8 +96,8 @@ proptest = "1"
 hdf5 = { package = "hdf5-metno", version = "0.15" }
 
 # Parquet / Arrow
-parquet = { version = "54", default-features = false, features = ["arrow"] }
-arrow = { version = "54", default-features = false, features = ["prettyprint"] }
+parquet = { version = "60", default-features = false, features = ["arrow"] }
+arrow = { version = "60", default-features = false, features = ["prettyprint"] }
 
 # CRAM / SAM (noodles) — versions must align with noodles-cram's transitive deps
 noodles-cram = "0.72"
