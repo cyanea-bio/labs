@@ -36,14 +36,14 @@ cyanea-omics = { version = "0.1", features = ["zarr"] }
 ```
 
 ```rust
-use cyanea_omics::{GenomicInterval, IntervalSet, Strand};
+use cyanea_omics::{GenomicInterval, IntervalSet};
 
-let intervals = vec![
-    GenomicInterval::new("chr1", 100, 200, Strand::Plus),
-    GenomicInterval::new("chr1", 150, 300, Strand::Plus),
-];
-let set = IntervalSet::from(intervals);
-let merged = set.merge();
+let set = IntervalSet::from_intervals(vec![
+    GenomicInterval::new("chr1", 100, 200).unwrap(),
+    GenomicInterval::new("chr1", 150, 300).unwrap(),
+]);
+let merged = set.merge_overlapping();
+assert_eq!(merged.len(), 1); // chr1:100-300
 ```
 
 ## Feature Flags

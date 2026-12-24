@@ -21,9 +21,9 @@ cyanea-struct = "0.1"
 ```
 
 ```rust
-use cyanea_struct::{parse_pdb, kabsch, assign_secondary_structure};
+use cyanea_struct::{assign_secondary_structure, pdb::parse_pdb_file};
 
-let structure = parse_pdb(pdb_text).unwrap();
+let structure = parse_pdb_file("structure.pdb").unwrap();
 let chain = &structure.chains[0];
 let ss = assign_secondary_structure(chain).unwrap();
 

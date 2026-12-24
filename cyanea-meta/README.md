@@ -20,7 +20,7 @@ cyanea-meta = "0.1"
 ```
 
 ```rust
-use cyanea_meta::alpha_diversity;
+use cyanea_meta::diversity::alpha_diversity;
 
 // Per-taxon read counts for one sample.
 let counts = [128_u64, 64, 32, 16, 8, 4];

@@ -22,7 +22,7 @@ cyanea-core = "0.1"
 ```
 
 ```rust
-use cyanea_core::{sha256, LogProb};
+use cyanea_core::{hash::sha256, LogProb};
 
 let hash = sha256(b"ACGTACGT");
 

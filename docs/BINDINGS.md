@@ -11,12 +11,11 @@ cd cyanea-py
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
 ```
 
+The [API reference](../cyanea-py/docs/API.md) lists every class and function. The [usage guide](../cyanea-py/docs/GUIDE.md) has longer examples.
+
 ### `cyanea.seq`
 
-Sequence types and analysis functions.
-
-- **Types**: `DnaSequence`, `RnaSequence`, `ProteinSequence`
-- **Functions**: `gc_content`, `reverse_complement`, `transcribe`, `translate`, `parse_fasta`, `parse_fastq`, `suffix_array`, `fm_index`, `kmers`, `minhash`, `trim`, `fold_rna`, `protein_properties`, `codon_usage`, `assembly_stats`, `simulate_reads`
+Sequence types, FASTA and FASTQ files, pattern search, ORFs, RNA folding, read simulation.
 
 ```python
 from cyanea import seq
@@ -24,189 +23,141 @@ from cyanea import seq
 dna = seq.DnaSequence(b"ATCGATCG")
 print(dna.gc_content())          # 0.5
 print(dna.reverse_complement())  # CGATCGAT
-
-records = seq.parse_fasta(">s1\nACGT\n>s2\nTGCA")
-kmers = seq.kmers("ACGTACGT", k=4)
+kmers = dna.kmers(4)
+hits = seq.kmp(b"ACGTACGT", b"GTA")
 ```
 
 ### `cyanea.align`
 
-Pairwise and multiple sequence alignment.
-
-- **Functions**: `align_dna`, `align_protein`, `align_local`, `parse_cigar`, `cigar_stats`, `seed_extend`, `progressive_msa`, `poa`
+Pairwise and multiple sequence alignment, and CIGAR tools. Sequences are `bytes`.
 
 ```python
 from cyanea import align
 
-result = align.align_dna("ACGTACGT", "ACGACGT", mode="global")
+result = align.align_dna(b"ACGTACGT", b"ACGACGT", mode="global")
 print(result.score, result.cigar_string)
 
-msa = align.progressive_msa(["ACGT", "ACGGT", "ACT"])
+msa = align.progressive_msa([b"ACGT", b"ACGGT", b"ACT"])
 ```
 
 ### `cyanea.stats`
 
-Statistical analysis and hypothesis testing.
-
-- **Descriptive**: `describe`, `pearson`, `spearman`
-- **Tests**: `t_test`, `mann_whitney`, `fisher_exact`, `chi_square`, `ks_test`
-- **Distributions**: Normal, Poisson, Binomial, Chi-squared, F, Beta, Gamma
-- **Dimensionality reduction**: `pca`
-- **Population genetics**: `fst`, `tajimas_d`, `hwe_test`, `ld`, `allele_frequencies`
-- **Survival analysis**: `kaplan_meier`, `log_rank`, `cox_ph`
-- **Enrichment**: `gsea`, `ora`
-- **Diversity**: `shannon`, `simpson`, `chao1`
-- **Null models**: `permutation_test`, `bootstrap`
+Descriptive statistics, hypothesis tests, effect sizes, survival analysis, enrichment, diversity, population genetics.
 
 ```python
 from cyanea import stats
 
 summary = stats.describe([1.0, 2.0, 3.0, 4.0])
-print(summary.mean, summary.std)
+print(summary.mean, summary.std_dev)
 
-result = stats.t_test([1.0, 2.0, 3.0], [4.0, 5.0, 6.0])
+result = stats.t_test_two_sample([1.0, 2.0, 3.0], [4.0, 5.0, 6.0])
 print(result.statistic, result.p_value)
-
-fst = stats.fst([[0.1, 0.9], [0.4, 0.6]])
 ```
 
 ### `cyanea.core`
 
-Core utilities: hashing and compression.
-
-- **Functions**: `sha256`, `compress`, `decompress`
+Hashing and compression.
 
 ```python
 from cyanea import core
 
 digest = core.sha256(b"ACGT")
-compressed = core.compress(b"ACGTACGTACGT")
-original = core.decompress(compressed)
+compressed = core.zstd_compress(b"ACGTACGTACGT")
+original = core.zstd_decompress(compressed)
 ```
 
 ### `cyanea.ml`
 
-Machine learning algorithms.
-
-- **Clustering**: `kmeans`, `dbscan`
-- **Trees**: `random_forest`, `gbdt`
-- **Neighbors**: `knn`
-- **Reduction**: `pca`, `tsne`, `umap`
-- **Distances**: `pairwise_distances`
-- **Metrics**: `confusion_matrix`, `roc_curve`, `auc`
-- **Validation**: `cross_validate`
-- **Feature selection**: `feature_selection`
-- **HMM**: `hmm`
+Clustering, embeddings, trees, nearest neighbors, metrics. Matrices are flat, row-major lists.
 
 ```python
 from cyanea import ml
 
-labels = ml.kmeans(data, k=3)
-embedding = ml.umap(data, n_components=2)
-distances = ml.pairwise_distances(data, metric="euclidean")
+data = [0.0, 0.0, 0.1, 0.2, 5.0, 5.0, 5.1, 5.2]  # 4 samples, 2 features
+clusters = ml.kmeans(data, n_features=2, n_clusters=2)
+embedding = ml.pca(data, n_features=2, n_components=1).transformed
+distances = ml.pairwise_distances(data, n_features=2, metric="euclidean")
 ```
 
 ### `cyanea.chem`
 
-Cheminformatics: molecules, fingerprints, and properties.
-
-- **Types**: `Molecule` (from SMILES)
-- **Functions**: `properties`, `fingerprint`, `tanimoto`, `canonical_smiles`, `substructure_search`, `parse_sdf`
+Molecules, fingerprints, properties, conformers, force fields, reactions.
 
 ```python
 from cyanea import chem
 
-mol = chem.Molecule("CCO")
-props = chem.properties("CCO")
-print(props.molecular_weight, props.logp)
+mol = chem.parse_smiles("CCO")
+props = chem.molecular_properties("CCO")
+print(props.molecular_weight, props.hbd)
 
-fp1 = chem.fingerprint("CCO", method="morgan", radius=2)
-fp2 = chem.fingerprint("CCCO", method="morgan", radius=2)
-sim = chem.tanimoto(fp1, fp2)
+similarity = chem.tanimoto("CCO", "CCCO", radius=2, n_bits=2048)
 ```
 
 ### `cyanea.struct_bio`
 
-Structural biology: PDB/mmCIF analysis.
-
-- **Types**: `Structure` (from PDB string)
-- **Functions**: `secondary_structure`, `rmsd`, `kabsch`, `contact_map`, `ramachandran`, `parse_mmcif`
+PDB and mmCIF structures.
 
 ```python
 from cyanea import struct_bio
 
-structure = struct_bio.Structure(pdb_string)
-ss = struct_bio.secondary_structure(structure)
-contacts = struct_bio.contact_map(structure, cutoff=8.0)
+with open("structure.pdb") as f:
+    structure = struct_bio.parse_pdb(f.read())
+assignments = structure.secondary_structure()
+contacts = struct_bio.contact_map(structure, chain_index=0, cutoff=8.0)
 ```
 
 ### `cyanea.phylo`
 
-Phylogenetic tree construction and analysis.
-
-- **Types**: `PhyloTree` (from Newick string)
-- **Functions**: `distances`, `upgma`, `nj`, `bootstrap`, `robinson_foulds`, `simulate_evolution`, `simulate_coalescent`
+Phylogenetic trees: parsing, construction, comparison, simulation.
 
 ```python
 from cyanea import phylo
 
-tree = phylo.PhyloTree("((A:0.1,B:0.2):0.3,C:0.4);")
-dist = phylo.distances(["ACGT", "ACGA", "TGCA"])
-nj_tree = phylo.nj(dist)
-support = phylo.bootstrap(["ACGT", "ACGA", "TGCA"], n=100)
+tree = phylo.parse_newick("((A:0.1,B:0.2):0.3,C:0.4);")
+nj_tree = phylo.neighbor_joining(["A", "B", "C"], [[0, 1, 2], [1, 0, 1.5], [2, 1.5, 0]])
+print(tree.robinson_foulds(nj_tree))
 ```
 
 ### `cyanea.io`
 
-File format parsing.
-
-- **Functions**: `read_csv`, `read_vcf`, `read_bed`, `read_gff3`, `read_sam`, `read_bam`, `blast_xml`, `bedgraph`, `gfa`
+File format parsing. The functions take a path, except for BLAST XML, bedGraph and GFA, which take text.
 
 ```python
 from cyanea import io
 
-variants = io.read_vcf("variants.vcf")
-regions = io.read_bed("regions.bed")
-features = io.read_gff3("annotation.gff3")
-records = io.read_sam("alignments.sam")
+variants = io.parse_vcf("variants.vcf")
+regions = io.parse_bed("regions.bed")
+genes = io.parse_gff3("annotations.gff3")
+records = io.parse_sam("alignments.sam")
 ```
 
 ### `cyanea.omics`
 
-Genomic data operations: intervals, annotation, and epigenomics.
-
-- **Functions**: `merge_intervals`, `intersect_intervals`, `liftover`, `annotate_variant`, `bisulfite_convert`, `cpg_islands`, `morans_i`, `gearys_c`
+Interval operations, liftover, variant annotation, methylation, spatial statistics.
 
 ```python
 from cyanea import omics
 
-merged = omics.merge_intervals([("chr1", 100, 200), ("chr1", 150, 300)])
-hits = omics.intersect_intervals(regions_a, regions_b)
-lifted = omics.liftover(intervals, chain)
+Interval = omics.PyGenomicInterval
+a = [Interval("chr1", 100, 200), Interval("chr1", 150, 300)]
+b = [Interval("chr1", 180, 400)]
+
+merged = omics.merge_intervals(a)
+shared = omics.intersect_intervals(a, b)
 ```
 
 ### `cyanea.sc`
 
-Single-cell analysis pipeline.
-
-- **Preprocessing**: `normalize_total`, `log1p_transform`, `highly_variable_genes`
-- **Neighbors and clustering**: `neighbors`, `leiden`, `louvain`
-- **Trajectory**: `diffusion_map`, `dpt`, `paga`
-- **Markers**: `rank_genes`
-- **Integration**: `harmony`, `combat`, `mnn`
+Single-cell analysis. Start from a flat, row-major matrix of cells by genes.
 
 ```python
 from cyanea import sc
 
-normalized = sc.normalize_total(counts, target_sum=10000.0)
-log_data = sc.log1p_transform(normalized)
-hvg = sc.highly_variable_genes(log_data, n_top=2000)
-graph = sc.neighbors(pca_data, n_neighbors=15)
-clusters = sc.leiden(graph, resolution=1.0)
-dm = sc.diffusion_map(graph, n_components=10)
-pseudotime = sc.dpt(dm, root_cell=0)
-markers = sc.rank_genes(log_data, clusters)
-corrected = sc.harmony(pca_data, batch_labels)
+counts = [9, 1, 0, 8, 2, 0, 9, 0, 1, 0, 1, 9, 1, 0, 8, 0, 2, 9]  # 6 cells, 3 genes
+normalized = sc.normalize_total(counts, n_features=3)
+graph = sc.neighbors(normalized, n_features=3, n_neighbors=2)
+clusters = sc.leiden(graph.distances, graph.connectivities, n_obs=6)
+markers = sc.rank_genes_groups(normalized, 3, [str(c) for c in clusters.labels])
 ```
 
 ## WASM/TypeScript Bindings (`cyanea-wasm`)
@@ -322,7 +273,7 @@ The `IntoPyResult` trait (defined in `cyanea-py`) converts `Result<T, CyaneaErro
 
 ```python
 try:
-    result = align.align_dna("ACGT", "", mode="global")
+    result = align.align_dna(b"ACGT", b"ACGT", mode="diagonal")
 except ValueError as e:
     print(f"Invalid input: {e}")
 except IOError as e:
@@ -344,7 +295,7 @@ if (result.error) {
 
 ## NumPy Interop
 
-When the `numpy` feature is enabled, ML functions accept and return NumPy arrays directly, avoiding copy overhead for large datasets:
+With the `numpy` feature, some ML functions have a variant that returns a 2-D NumPy array:
 
 ```bash
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
@@ -354,14 +305,12 @@ PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
 import numpy as np
 from cyanea import ml
 
-data = np.random.randn(1000, 50).astype(np.float64)
+data = np.random.default_rng(42).normal(size=(50, 10)).ravel()  # flat, row by row
 
-# NumPy-native variants
-embedding = ml.pca_numpy(data, n_components=10)    # returns np.ndarray
-distances = ml.pairwise_distances_numpy(data)       # returns np.ndarray
-labels = ml.kmeans_numpy(data, k=5)                 # returns np.ndarray
-tsne_out = ml.tsne_numpy(data, n_components=2)      # returns np.ndarray
-umap_out = ml.umap_numpy(data, n_components=2)      # returns np.ndarray
+embedding = ml.pca_np(data, n_features=10, n_components=2)    # shape (50, 2)
+distances = ml.pairwise_distances_np(data, n_features=10)     # shape (50, 50)
+umap_out = ml.umap_np(data, n_features=10, n_components=2)    # shape (50, 2)
+tsne_out = ml.tsne_np(data, n_features=10, n_components=2, perplexity=10.0)
 ```
 
-Without the `numpy` feature, all functions accept and return Python lists. The NumPy variants are suffixed with `_numpy` and operate on `numpy.ndarray` objects with zero-copy where possible.
+The names of these variants end in `_np`. They take a flat, row-major array or list. All other functions return Python lists.

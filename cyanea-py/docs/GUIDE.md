@@ -14,6 +14,8 @@ PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
 
 ## Quick Start
 
+Functions that take a sequence for alignment expect `bytes`. Most other functions take `str`. Matrices are flat, row-major lists with an `n_features` argument.
+
 ```python
 from cyanea import seq, align, stats
 
@@ -23,7 +25,7 @@ print(f"GC: {dna.gc_content():.1%}")       # 50.0%
 print(f"RevComp: {dna.reverse_complement()}")
 
 # Alignment
-result = align.align_dna("ACGT", "ACGTT", mode="local")
+result = align.align_dna(b"ACGT", b"ACGTT", mode="local")
 print(f"Score: {result.score}, CIGAR: {result.cigar_string}")
 
 # Statistics
@@ -40,22 +42,22 @@ from cyanea import seq
 dna = seq.DnaSequence(b"ATCGATCGATCG")
 rna = dna.transcribe()          # RnaSequence
 protein = dna.translate()       # ProteinSequence
-kmers = dna.kmers(3)           # List of 3-mers
+kmers = dna.kmers(3)            # List of 3-mers
 
 # File parsing
 fasta = seq.fasta_stats("sequences.fa")
-print(f"Sequences: {fasta.count}, Total bases: {fasta.total_length}")
+print(f"Sequences: {fasta.sequence_count}, Total bases: {fasta.total_bases}")
 
 records = seq.parse_fastq("reads.fq")
 print(f"Read count: {len(records)}")
 
 # RNA folding
-fold = seq.rna_fold_nussinov("GCGCAAUAGCGC")
-print(f"Structure: {fold['structure']}, Pairs: {fold['num_pairs']}")
+fold = seq.rna_nussinov("GCGCAAUAGCGC")
+print(f"Structure: {fold.structure}, Pairs: {fold.max_pairs}")
 
 # Protein properties
 props = seq.protein_properties("MKWVTFISLLLLFSSAYS")
-print(f"MW: {props['molecular_weight']:.1f}, pI: {props['isoelectric_point']:.1f}")
+print(f"pI: {props.isoelectric_point:.1f}, GRAVY: {props.gravy:.2f}")
 ```
 
 ## Alignment
@@ -64,14 +66,14 @@ print(f"MW: {props['molecular_weight']:.1f}, pI: {props['isoelectric_point']:.1f
 from cyanea import align
 
 # Local alignment
-result = align.align_dna("ACGTACGT", "CGTAC", mode="local", match_score=2, mismatch_score=-1)
+result = align.align_dna(b"ACGTACGT", b"CGTAC", mode="local", match_score=2, mismatch_score=-1)
 print(f"Score: {result.score}, Identity: {result.identity:.1%}")
 
-# Protein alignment with custom matrix
-result = align.align_protein("MKWVT", "MKWIT", mode="global", matrix="blosum62")
+# Protein alignment with a named matrix
+result = align.align_protein(b"MKWVT", b"MKWIT", mode="global", matrix="blosum62")
 
 # Batch alignment
-results = align.align_batch([("ACGT", "ACGTT"), ("GGCC", "GGGCC")], mode="local")
+results = align.align_batch([(b"ACGT", b"ACGTT"), (b"GGCC", b"GGGCC")], mode="local")
 ```
 
 ## Statistics
@@ -80,22 +82,21 @@ results = align.align_batch([("ACGT", "ACGTT"), ("GGCC", "GGGCC")], mode="local"
 from cyanea import stats
 
 # Hypothesis testing
-t = stats.t_test_two_sample([1,2,3,4,5], [3,4,5,6,7])
+t = stats.t_test_two_sample([1, 2, 3, 4, 5], [3, 4, 5, 6, 7])
 print(f"T={t.statistic:.2f}, p={t.p_value:.4f}")
 
 # Correlation
-r = stats.pearson([1,2,3,4,5], [2,4,6,8,10])
+r = stats.pearson([1, 2, 3, 4, 5], [2, 4, 6, 8, 10])
 print(f"Pearson r: {r}")
 
-# Survival analysis
-km = stats.kaplan_meier([1,2,3,5,7,10], [1,1,0,1,0,1])
+# Survival analysis: times, and whether the event was observed
+km = stats.kaplan_meier([1, 2, 3, 5, 7, 10], [True, True, False, True, False, True])
+print(f"Median survival: {km.median_survival}")
 
-# Population genetics
-fst = stats.fst_hudson([0,1,2,0,1], [2,2,1,2,1])
-td = stats.tajimas_d([0,1,0,0,1,2,0,1])
-
-# Enrichment
-gsea = stats.gsea_preranked(ranked_genes, gene_set)
+# Enrichment: a ranked gene list and named gene sets
+ranked = [("BRCA1", 2.5), ("TP53", 1.8), ("EGFR", 0.4), ("MYC", -0.9), ("KRAS", -1.7)]
+for gene_set in stats.gsea_preranked(ranked, {"repair": ["BRCA1", "TP53"]}, 100):
+    print(gene_set.name, gene_set.es, gene_set.p_value)
 ```
 
 ## Machine Learning
@@ -103,33 +104,40 @@ gsea = stats.gsea_preranked(ranked_genes, gene_set)
 ```python
 from cyanea import ml
 
-# Dimensionality reduction
-pca_result = ml.pca([1,2,3,4,5,6,7,8,9,10,11,12], n_features=4, n_components=2)
-print(f"Explained variance: {pca_result.explained_variance_ratio}")
+# 6 samples with 2 features each, row by row
+data = [0.0, 0.0, 0.1, 0.2, 0.2, 0.1, 5.0, 5.0, 5.1, 5.2, 5.2, 5.1]
+labels = [0, 0, 0, 1, 1, 1]
 
-umap_result = ml.umap(data, n_features=100, n_components=2, n_neighbors=15)
-tsne_result = ml.tsne(data, n_features=100, n_components=2, perplexity=30.0)
+# Dimensionality reduction
+pca = ml.pca(data, n_features=2, n_components=1)
+print(f"Explained variance: {pca.explained_variance_ratio}")
+umap = ml.umap(data, n_features=2, n_components=2, n_neighbors=3)
 
 # Clustering
-km = ml.kmeans(data, n_features=4, n_clusters=3)
+km = ml.kmeans(data, n_features=2, n_clusters=2)
 print(f"Labels: {km.labels}, Inertia: {km.inertia:.2f}")
 
 # Classification
-predictions = ml.random_forest_classify(train, labels, test, n_features=10, n_trees=100)
-cm = ml.confusion_matrix(actual, predicted)
-roc = ml.roc_curve(scores, labels)
+forest = ml.RandomForest(data, 2, labels, n_trees=10)
+predicted = forest.predict_batch(data, 2)
+cm = ml.confusion_matrix(labels, predicted)
+print(f"Accuracy: {cm.accuracy}")
+auc = ml.roc_auc([0.1, 0.4, 0.35, 0.8], [False, False, True, True])
 ```
 
 ## NumPy Integration
+
+Build with the `numpy` feature. The `_np` variants read a flat NumPy array and return a 2-D array.
 
 ```python
 import numpy as np
 from cyanea import ml
 
-# NumPy-native variants return np.ndarray directly
-coords = ml.pca_np(data, n_features=100, n_components=2)  # np.ndarray (n, 2)
-distances = ml.pairwise_distances_np(data, n_features=50)  # np.ndarray (n, n)
-embedding = ml.umap_np(data, n_features=100, n_components=2)
+data = np.random.default_rng(42).normal(size=(50, 10)).ravel()
+
+coords = ml.pca_np(data, n_features=10, n_components=2)      # shape (50, 2)
+distances = ml.pairwise_distances_np(data, n_features=10)    # shape (50, 50)
+embedding = ml.umap_np(data, n_features=10, n_components=2)  # shape (50, 2)
 ```
 
 ## Chemistry
@@ -143,7 +151,7 @@ print(f"MW: {mol.molecular_weight():.1f}")
 print(f"Canonical: {mol.canonical_smiles()}")
 
 fp = mol.morgan_fingerprint(radius=2, n_bits=2048)
-print(f"Fingerprint bits: {len(fp)}")
+print(f"Bits set: {len(fp)}")
 
 sim = chem.tanimoto("c1ccccc1", "c1ccccc1O")
 print(f"Tanimoto: {sim:.3f}")
@@ -154,15 +162,19 @@ print(f"Tanimoto: {sim:.3f}")
 ```python
 from cyanea import struct_bio
 
-structure = struct_bio.parse_pdb(pdb_text)
+with open("structure.pdb") as f:
+    structure = struct_bio.parse_pdb(f.read())
 print(f"Chains: {structure.chain_count()}, Residues: {structure.residue_count()}")
 
-ss = structure.secondary_structure()
-for assignment in ss:
+for assignment in structure.secondary_structure():
     print(f"{assignment.residue_num} {assignment.residue_name}: {assignment.structure}")
 
-rmsd = struct_bio.rmsd(coords1, coords2)
-rmsd_aligned, aligned = struct_bio.kabsch_align(moving, target)
+contacts = struct_bio.contact_map(structure, chain_index=0, cutoff=8.0)
+
+moving = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+target = [(5.0, 0.0, 0.0), (6.0, 0.0, 0.0), (5.0, 1.0, 0.0)]
+print(struct_bio.rmsd(moving, target))   # 5.0
+aligned = struct_bio.kabsch_align(moving, target)
 ```
 
 ## Phylogenetics
@@ -174,10 +186,12 @@ tree = phylo.parse_newick("((A:0.1,B:0.2):0.3,C:0.4);")
 print(f"Leaves: {tree.leaf_names()}")
 
 dist = phylo.evolutionary_distance("ACGTACGT", "ACGTGCGT", model="jc")
-nj_tree = phylo.neighbor_joining(["A","B","C"], [[0,1,2],[1,0,1.5],[2,1.5,0]])
+nj_tree = phylo.neighbor_joining(["A", "B", "C"], [[0, 1, 2], [1, 0, 1.5], [2, 1.5, 0]])
+print(nj_tree.to_newick())
 
 # Simulation
-sim = phylo.simulate_coalescent(10, 1000, seed=42)
+coalescent = phylo.simulate_coalescent(10, 1000, seed=42)
+sequences = phylo.simulate_evolution(tree, 100, model="jc", seed=42)
 ```
 
 ## File I/O
@@ -188,10 +202,11 @@ from cyanea import io
 # VCF
 vcf = io.vcf_stats("variants.vcf")
 print(f"Variants: {vcf.variant_count}, SNVs: {vcf.snv_count}")
+variants = io.parse_vcf("variants.vcf")
 
-# SAM/BAM
+# SAM (parse_bam and bam_stats do the same for BAM)
 records = io.parse_sam("alignments.sam")
-bam = io.bam_stats("alignments.bam")
+sam = io.sam_stats("alignments.sam")
 
 # BED/GFF3
 bed = io.bed_stats("regions.bed")
@@ -203,9 +218,18 @@ gff = io.gff3_stats("annotations.gff3")
 ```python
 from cyanea import omics
 
-merged = omics.merge_intervals([{"chrom": "chr1", "start": 100, "end": 200},
-                                 {"chrom": "chr1", "start": 150, "end": 300}])
-vep = omics.annotate_variant(variant, transcripts)
+Interval = omics.PyGenomicInterval
+a = [Interval("chr1", 100, 200), Interval("chr1", 150, 300)]
+b = [Interval("chr1", 180, 400)]
+
+merged = omics.merge_intervals(a)            # chr1:100-300
+shared = omics.intersect_intervals(a, b)
+print(omics.jaccard_index(a, b))
+
+# A liftover needs the text of a UCSC chain file
+chain = omics.parse_chain("chain 1000 chr1 1000 + 0 1000 chr1 1100 + 100 1100 1\n1000\n\n")
+lifted = omics.liftover(chain, Interval("chr1", 10, 20))
+print(lifted.chrom, lifted.start, lifted.end)
 ```
 
 ## Single-Cell
@@ -213,30 +237,31 @@ vep = omics.annotate_variant(variant, transcripts)
 ```python
 from cyanea import sc
 
-# Preprocessing
-normalized = sc.normalize_total(matrix, target_sum=10000)
-log_data = sc.log1p_transform(normalized)
-hvg = sc.highly_variable_genes(log_data, n_top=2000)
+# 6 cells with 3 genes each, row by row
+counts = [9, 1, 0, 8, 2, 0, 9, 0, 1, 0, 1, 9, 1, 0, 8, 0, 2, 9]
+
+# Preprocessing: scale each cell to 10,000 counts, then log1p
+normalized = sc.normalize_total(counts, n_features=3)
 
 # Clustering
-graph = sc.neighbors(pca_data, n_neighbors=15)
-clusters = sc.leiden(graph["adjacency"], resolution=1.0)
+graph = sc.neighbors(normalized, n_features=3, n_neighbors=2)
+clusters = sc.leiden(graph.distances, graph.connectivities, n_obs=6, resolution=1.0)
 
 # Trajectory
-dm = sc.diffusion_map(pca_data, n_components=10)
-pseudotime = sc.dpt(dm, root=0)
+dm = sc.diffusion_map(normalized, n_features=3, n_components=2)
+pseudotime = sc.dpt(dm.components, dm.eigenvalues, 0)
 
 # Markers
-markers = sc.rank_genes(matrix, clusters, method="t-test")
+markers = sc.rank_genes_groups(normalized, 3, ["a", "a", "a", "b", "b", "b"])
 
 # Integration
-corrected = sc.harmony(pca_data, batch_labels, n_components=30)
+corrected = sc.combat(normalized, 3, ["run1", "run2", "run1", "run2", "run1", "run2"])
 ```
 
 ## Error Handling
 
 ```python
-from cyanea import seq
+from cyanea import io, seq
 
 try:
     dna = seq.DnaSequence(b"ATCGXYZ")
@@ -244,7 +269,7 @@ except ValueError as e:
     print(f"Invalid sequence: {e}")
 
 try:
-    stats = seq.fasta_stats("/nonexistent.fa")
+    stats = io.vcf_stats("missing.vcf")
 except IOError as e:
     print(f"File error: {e}")
 ```

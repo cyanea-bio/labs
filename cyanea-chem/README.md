@@ -39,7 +39,7 @@ use cyanea_chem::{parse_smiles, compute_properties, canonical_smiles};
 
 let mol = parse_smiles("c1ccccc1O").unwrap(); // phenol
 let props = compute_properties(&mol);
-println!("Formula: {}, MW: {:.1}", props.formula, props.weight);
+println!("Formula: {}, MW: {:.1}", props.formula, props.molecular_weight);
 
 let canon = canonical_smiles(&mol);
 println!("Canonical: {}", canon);

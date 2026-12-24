@@ -34,15 +34,11 @@ cyanea-ml = "0.1"
 ```
 
 ```rust
-use cyanea_ml::{
-    cluster::{kmeans, KMeansConfig},
-    distance::pairwise_distances,
-    distance::DistanceMetric,
-};
+use cyanea_ml::cluster::{kmeans, KMeansConfig};
 
-let data = vec![1.0, 2.0, 10.0, 11.0, 20.0, 21.0]; // 3 points, 2 features
-let config = KMeansConfig { k: 2, max_iterations: 100, tolerance: 1e-4 };
-let result = kmeans(&data, config).unwrap();
+let data: [&[f64]; 3] = [&[1.0, 2.0], &[10.0, 11.0], &[20.0, 21.0]]; // 3 points, 2 features
+let config = KMeansConfig { n_clusters: 2, ..Default::default() };
+let result = kmeans(&data, &config).unwrap();
 println!("Labels: {:?}", result.labels);
 ```
 
