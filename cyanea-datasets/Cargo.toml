@@ -10,12 +10,6 @@ description = "Bundled sample datasets for the Cyanea bioinformatics ecosystem"
 keywords = ["bioinformatics", "datasets", "demo", "tutorial"]
 categories = ["science"]
 
-[dependencies]
-cyanea-core = { path = "../cyanea-core", version = "0.1.0" }
-
-[dev-dependencies]
-tempfile.workspace = true
-
 [features]
 default = ["std"]
 std = []

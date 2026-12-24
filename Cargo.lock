@@ -347,7 +347,7 @@ dependencies = [
  "statrs",
  "strum",
  "strum_macros",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "triple_accel",
  "vec_map",
 ]
@@ -948,30 +948,22 @@ dependencies = [
  "serde",
  "sha2",
  "tempfile",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "zstd",
 ]
 
 [[package]]
 name = "cyanea-datasets"
 version = "0.1.1"
-dependencies = [
- "cyanea-core",
- "tempfile",
-]
 
 [[package]]
 name = "cyanea-epi"
 version = "0.1.1"
 dependencies = [
  "cyanea-core",
- "cyanea-io",
- "cyanea-seq",
  "cyanea-stats",
- "proptest",
  "serde",
- "tempfile",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1020,12 +1012,8 @@ name = "cyanea-meta"
 version = "0.1.1"
 dependencies = [
  "cyanea-core",
- "cyanea-io",
- "cyanea-seq",
- "cyanea-stats",
- "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1045,8 +1033,6 @@ version = "0.1.1"
 dependencies = [
  "cyanea-core",
  "serde",
- "tempfile",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1080,9 +1066,8 @@ name = "cyanea-proteomics"
 version = "0.1.1"
 dependencies = [
  "cyanea-core",
- "proptest",
  "serde",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -2108,7 +2093,7 @@ dependencies = [
  "spirv",
  "strum",
  "termcolor",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "unicode-xid 0.2.6",
 ]
 
@@ -3274,11 +3259,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
 dependencies = [
- "thiserror-impl 2.0.21",
+ "thiserror-impl 2.0.24",
 ]
 
 [[package]]
@@ -3294,9 +3279,9 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
 dependencies = [
  "proc-macro2 1.0.107",
  "quote 1.0.47",
@@ -3598,7 +3583,7 @@ dependencies = [
  "raw-window-handle",
  "rustc-hash 1.1.0",
  "smallvec",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "wgpu-hal",
  "wgpu-types",
 ]
@@ -3641,7 +3626,7 @@ dependencies = [
  "renderdoc-sys",
  "rustc-hash 1.1.0",
  "smallvec",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "wasm-bindgen",
  "web-sys",
  "wgpu-types",
@@ -3968,7 +3953,7 @@ dependencies = [
  "rayon_iter_concurrent_limit",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "thread_local",
  "unsafe_cell_slice",
  "zarrs_filesystem",
@@ -3989,7 +3974,7 @@ dependencies = [
  "page_size",
  "parking_lot",
  "pathdiff",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "walkdir",
  "zarrs_storage",
 ]
@@ -4007,7 +3992,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_repr",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -4021,7 +4006,7 @@ dependencies = [
  "derive_more 2.1.1",
  "itertools 0.14.0",
  "parking_lot",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "unsafe_cell_slice",
 ]
 
