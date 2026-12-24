@@ -32,7 +32,7 @@ fn synthetic_pdb(n_residues: usize) -> String {
             let y = radius * angle.sin() + dy;
             let z = rise + dz;
             lines.push(format!(
-                "ATOM  {:>5} {:<4}{} A{:>4}    {:>8.3}{:>8.3}{:>8.3}  1.00  0.00           {}",
+                "ATOM  {:>5} {:<4} {} A{:>4}    {:>8.3}{:>8.3}{:>8.3}  1.00  0.00           {}",
                 serial,
                 name,
                 resname,

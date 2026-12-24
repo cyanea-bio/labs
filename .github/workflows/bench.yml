@@ -58,10 +58,13 @@ jobs:
           ref: main
           clean: false
 
+      # Main can hold a broken benchmark that the PR repairs, so a failure here does
+      # not fail the job. A benchmark without a baseline gets no row in the table.
       - name: Run benchmarks (baseline)
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: |
-          cargo bench --workspace --exclude cyanea-py --bench '*' -- \
+          cargo bench --workspace --exclude cyanea-py --no-fail-fast --bench '*' -- \
             --output-format bencher --warm-up-time 1 --measurement-time 2 | tee main-bench.txt
 
       - name: Compare benchmarks
