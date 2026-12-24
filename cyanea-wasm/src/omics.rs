@@ -1487,12 +1487,6 @@ mod tests {
         v["ok"].clone()
     }
 
-    #[allow(dead_code)]
-    fn err_val(json: &str) -> String {
-        let v: serde_json::Value = serde_json::from_str(json).unwrap();
-        v["error"].as_str().unwrap().to_string()
-    }
-
     // 1. merge_intervals
     #[test]
     fn test_merge_intervals() {
