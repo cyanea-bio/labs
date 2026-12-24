@@ -6,10 +6,10 @@
 # From source (recommended during development)
 pip install maturin
 cd cyanea-py
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+maturin develop --release
 
 # With NumPy support
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
+maturin develop --release --features numpy
 ```
 
 ## Quick Start

@@ -194,8 +194,8 @@ This builds the `@cyanea/bio` package, which is not on npm yet. TypeScript types
 ### Python
 
 ```bash
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py
-cd cyanea-py && PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+cargo check -p cyanea-py
+cd cyanea-py && maturin develop --release
 ```
 
 ### Elixir NIF
