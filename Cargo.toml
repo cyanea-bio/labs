@@ -79,9 +79,9 @@ ndarray = "0.17"
 # GPU
 metal-rs = { package = "metal", version = "0.33" }
 cudarc = { version = "0.19", default-features = false, features = ["std", "driver", "nvrtc", "fallback-dynamic-loading", "cuda-12060"] }
-wgpu = "24"
+wgpu = "31"
 bytemuck = "1"
-pollster = "0.4"
+pollster = "1"
 
 # Benchmarking
 criterion = { version = "0.8", features = ["html_reports"] }
@@ -98,7 +98,7 @@ hdf5 = { package = "hdf5-metno", version = "0.15" }
 parquet = { version = "60", default-features = false, features = ["arrow"] }
 arrow = { version = "60", default-features = false, features = ["prettyprint"] }
 
-# CRAM / SAM (noodles) — versions must align with noodles-cram's transitive deps
+# CRAM / SAM (noodles) — one release set (noodles 0.122), update them together
 noodles-cram = "0.105"
 noodles-sam = "0.96"
 noodles-fasta = "0.71"
@@ -110,6 +110,8 @@ noodles-vcf = "0.99"
 noodles-tabix = "0.71"
 
 # Zarr
+# Held at 0.18: from 0.23.11 zarrs rejects node names that start with `__`, which
+# our layout uses for `__categories`. Moving on needs a change of that layout.
 zarrs = { version = "0.18", default-features = false, features = ["filesystem"] }
 
 # Testing

@@ -59,9 +59,9 @@ All crates are complete. Each has `docs/API.md` (full API reference), `docs/GUID
 - `parallel` — Rayon parallelism in cyanea-align, cyanea-ml, cyanea-stats, cyanea-chem, cyanea-struct, cyanea-phylo, cyanea-io
 - `blas` — Optional BLAS-backed PCA in cyanea-ml and cyanea-stats
 - `simd` — SIMD-accelerated alignment in cyanea-align
-- `h5ad` — HDF5-backed `.h5ad` file I/O in cyanea-omics (requires system HDF5 1.10.x; build with `HDF5_DIR`)
+- `h5ad` — HDF5-backed `.h5ad` file I/O in cyanea-omics (requires system HDF5 1.10 or newer; set `HDF5_DIR` if it is not found)
 - `zarr` — Zarr v3 directory-based file I/O in cyanea-omics (pure Rust, zarrs 0.18)
-- `cram` — CRAM alignment format in cyanea-io (implies `sam`, noodles-cram 0.72)
+- `cram` — CRAM alignment format in cyanea-io (implies `sam`, noodles-cram 0.105)
 - `single-cell` — Single-cell analysis pipeline in cyanea-omics (HVG, normalize, Leiden/Louvain, diffusion map, DPT, PAGA, RNA velocity, markers, Harmony/ComBat/MNN; requires cyanea-stats + cyanea-ml)
 - `fcs` — FCS flow cytometry format (2.0/3.0/3.1) in cyanea-io
 - `parquet` — Apache Parquet columnar format in cyanea-io (implies `vcf`, `bed`; arrow/parquet 60)

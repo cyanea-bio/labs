@@ -43,9 +43,9 @@ impl WgpuBackend {
     ///
     /// Returns an error if no WebGPU adapter or device is available.
     pub fn new() -> Result<Self> {
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all(),
-            ..Default::default()
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
 
         // Block on the async adapter/device request
@@ -53,22 +53,17 @@ impl WgpuBackend {
             let adapter = instance
                 .request_adapter(&wgpu::RequestAdapterOptions {
                     power_preference: wgpu::PowerPreference::HighPerformance,
-                    compatible_surface: None,
-                    force_fallback_adapter: false,
+                    ..Default::default()
                 })
                 .await
-                .ok_or_else(|| CyaneaError::Other("no WebGPU adapter available".into()))?;
+                .map_err(|e| CyaneaError::Other(format!("no WebGPU adapter available: {e}")))?;
 
             adapter
-                .request_device(
-                    &wgpu::DeviceDescriptor {
-                        label: Some("cyanea-gpu"),
-                        required_features: wgpu::Features::empty(),
-                        required_limits: wgpu::Limits::default(),
-                        memory_hints: wgpu::MemoryHints::Performance,
-                    },
-                    None,
-                )
+                .request_device(&wgpu::DeviceDescriptor {
+                    label: Some("cyanea-gpu"),
+                    memory_hints: wgpu::MemoryHints::Performance,
+                    ..Default::default()
+                })
                 .await
                 .map_err(|e| CyaneaError::Other(format!("WebGPU device request: {e}")))
         })?;
@@ -177,12 +172,16 @@ impl WgpuBackend {
         slice.map_async(wgpu::MapMode::Read, move |result| {
             let _ = tx.send(result);
         });
-        self.device.poll(wgpu::Maintain::Wait);
+        self.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("WebGPU device poll failed");
         rx.recv()
-            .unwrap_or(Err(wgpu::BufferAsyncError))
-            .unwrap_or(());
+            .expect("WebGPU dropped the buffer map callback")
+            .expect("WebGPU buffer map failed");
 
-        let data = slice.get_mapped_range();
+        let data = slice
+            .get_mapped_range()
+            .expect("WebGPU buffer is not mapped");
         let f32_data: &[f32] = bytemuck::cast_slice(&data);
         f32_data[..count].iter().map(|&x| x as f64).collect()
     }
