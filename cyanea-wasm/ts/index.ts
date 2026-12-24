@@ -313,8 +313,6 @@ import {
   gearys_c as _raw_gearys_c,
   // core
   sha256 as _raw_sha256,
-  zstd_compress as _raw_zstd_compress,
-  zstd_decompress as _raw_zstd_decompress,
 } from "../pkg/cyanea_wasm.js";
 
 // ── Error type ─────────────────────────────────────────────────────────────
@@ -584,19 +582,19 @@ export namespace Stats {
 
   /** Wright-Fisher population simulation. */
   export function wrightFisher(popSize: number, initFreq: number, nGens: number, seed: number): WrightFisherResult {
-    return unwrap<WrightFisherResult>(_raw_wright_fisher(popSize, initFreq, nGens, seed));
+    return unwrap<WrightFisherResult>(_raw_wright_fisher(popSize, initFreq, nGens, BigInt(seed)));
   }
 
-  /** Permutation test for group differences. */
+  /** Null distribution of the difference in means under permutation. */
   export function permutationTest(
     valuesJson: string, groupSizesJson: string, nPerms: number, seed: number,
-  ): TestResult {
-    return unwrap<TestResult>(_raw_permutation_test(valuesJson, groupSizesJson, nPerms, seed));
+  ): number[] {
+    return unwrap<number[]>(_raw_permutation_test(valuesJson, groupSizesJson, nPerms, BigInt(seed)));
   }
 
-  /** Bootstrap confidence interval. */
+  /** Bootstrap distribution of the mean. */
   export function bootstrapCi(dataJson: string, nBootstrap: number, seed: number): number[] {
-    return unwrap<number[]>(_raw_bootstrap_ci(dataJson, nBootstrap, seed));
+    return unwrap<number[]>(_raw_bootstrap_ci(dataJson, nBootstrap, BigInt(seed)));
   }
 
   /** Shannon diversity index. */
@@ -620,8 +618,8 @@ export namespace Stats {
   }
 
   /** Tajima's D neutrality test. */
-  export function tajimasD(genotypesJson: string): TajimaD {
-    return unwrap<TajimaD>(_raw_tajimas_d(genotypesJson));
+  export function tajimasD(segregatingSites: number, nSequences: number, avgPairwiseDiff: number): TajimaD {
+    return unwrap<TajimaD>(_raw_tajimas_d(segregatingSites, nSequences, avgPairwiseDiff));
   }
 }
 
@@ -666,7 +664,7 @@ export namespace ML {
     perplexity: number, learningRate: number, nIter: number, seed: number,
   ): TsneResult {
     return unwrap<TsneResult>(
-      _raw_tsne(JSON.stringify(data), nFeatures, nComponents, perplexity, learningRate, nIter, seed),
+      _raw_tsne(JSON.stringify(data), nFeatures, nComponents, perplexity, learningRate, nIter, BigInt(seed)),
     );
   }
 
@@ -674,34 +672,37 @@ export namespace ML {
     data: number[], nFeatures: number, nClusters: number, maxIter: number, seed: number,
   ): KmeansResult {
     return unwrap<KmeansResult>(
-      _raw_kmeans(JSON.stringify(data), nFeatures, nClusters, maxIter, seed),
+      _raw_kmeans(JSON.stringify(data), nFeatures, nClusters, maxIter, BigInt(seed)),
     );
   }
 
   /** Random forest classification. */
   export function randomForestClassify(
-    dataJson: string, nFeatures: number, labelsJson: string, configJson: string,
+    dataJson: string, nFeatures: number, labelsJson: string,
+    nTrees: number, maxDepth: number, seed: number,
   ): RandomForestResult {
     return unwrap<RandomForestResult>(
-      _raw_random_forest_classify(dataJson, nFeatures, labelsJson, configJson),
+      _raw_random_forest_classify(dataJson, nFeatures, labelsJson, nTrees, maxDepth, BigInt(seed)),
     );
   }
 
   /** Gradient-boosted tree regression. */
   export function gbdtRegression(
-    dataJson: string, nFeatures: number, targetsJson: string, configJson: string,
+    dataJson: string, nFeatures: number, targetsJson: string,
+    nEstimators: number, learningRate: number, maxDepth: number, seed: number,
   ): GbdtRegressionResult {
     return unwrap<GbdtRegressionResult>(
-      _raw_gbdt_regression(dataJson, nFeatures, targetsJson, configJson),
+      _raw_gbdt_regression(dataJson, nFeatures, targetsJson, nEstimators, learningRate, maxDepth, BigInt(seed)),
     );
   }
 
   /** Gradient-boosted tree classification. */
   export function gbdtClassify(
-    dataJson: string, nFeatures: number, labelsJson: string, configJson: string,
+    dataJson: string, nFeatures: number, labelsJson: string,
+    nEstimators: number, learningRate: number, maxDepth: number, seed: number,
   ): GbdtClassifyResult {
     return unwrap<GbdtClassifyResult>(
-      _raw_gbdt_classify(dataJson, nFeatures, labelsJson, configJson),
+      _raw_gbdt_classify(dataJson, nFeatures, labelsJson, nEstimators, learningRate, maxDepth, BigInt(seed)),
     );
   }
 
@@ -744,7 +745,7 @@ export namespace ML {
   export function crossValidateRf(
     dataJson: string, nFeatures: number, labelsJson: string, k: number, seed: number,
   ): CvResult {
-    return unwrap<CvResult>(_raw_cross_validate_rf(dataJson, nFeatures, labelsJson, k, seed));
+    return unwrap<CvResult>(_raw_cross_validate_rf(dataJson, nFeatures, labelsJson, k, BigInt(seed)));
   }
 
   /** Variance-threshold feature selection. */
@@ -873,12 +874,12 @@ export namespace Phylo {
   export function simulateEvolution(
     newick: string, seqLength: number, model: string, seed: number,
   ): SimulatedAlignment {
-    return unwrap<SimulatedAlignment>(_raw_simulate_evolution(newick, seqLength, model, seed));
+    return unwrap<SimulatedAlignment>(_raw_simulate_evolution(newick, seqLength, model, BigInt(seed)));
   }
 
   /** Simulate a coalescent tree. */
   export function simulateCoalescent(nSamples: number, popSize: number, seed: number): CoalescentTree {
-    return unwrap<CoalescentTree>(_raw_simulate_coalescent(nSamples, popSize, seed));
+    return unwrap<CoalescentTree>(_raw_simulate_coalescent(nSamples, popSize, BigInt(seed)));
   }
 
   /** Simulate a coalescent tree with exponential growth. */
@@ -886,7 +887,7 @@ export namespace Phylo {
     nSamples: number, popSize: number, growthRate: number, seed: number,
   ): CoalescentTree {
     return unwrap<CoalescentTree>(
-      _raw_simulate_coalescent_growth(nSamples, popSize, growthRate, seed),
+      _raw_simulate_coalescent_growth(nSamples, popSize, growthRate, BigInt(seed)),
     );
   }
 }
@@ -977,14 +978,14 @@ export namespace Omics {
 
   /** Generate genomic windows. */
   export function makeWindows(genomeJson: string, windowSize: number): GenomicInterval[] {
-    return unwrap<GenomicInterval[]>(_raw_make_windows(genomeJson, windowSize));
+    return unwrap<GenomicInterval[]>(_raw_make_windows(genomeJson, BigInt(windowSize)));
   }
 
   /** Liftover a genomic interval using chain file. */
   export function liftoverInterval(
     chainText: string, chrom: string, start: number, end: number,
   ): LiftoverResult {
-    return unwrap<LiftoverResult>(_raw_liftover_interval(chainText, chrom, start, end));
+    return unwrap<LiftoverResult>(_raw_liftover_interval(chainText, chrom, BigInt(start), BigInt(end)));
   }
 
   /** Annotate a variant against gene definitions. */
@@ -994,9 +995,9 @@ export namespace Omics {
 
   /** Circular binary segmentation for CNV detection. */
   export function cbsSegment(
-    positionsJson: string, valuesJson: string, chrom: string, configJson: string,
+    positionsJson: string, valuesJson: string, chrom: string, alpha: number, minProbes: number,
   ): CnvSegment[] {
-    return unwrap<CnvSegment[]>(_raw_cbs_segment(positionsJson, valuesJson, chrom, configJson));
+    return unwrap<CnvSegment[]>(_raw_cbs_segment(positionsJson, valuesJson, chrom, alpha, minProbes));
   }
 
   /** Bisulfite convert a DNA sequence. */
@@ -1025,13 +1026,5 @@ export namespace Omics {
 export namespace Core {
   export function sha256(data: string): string {
     return unwrap<string>(_raw_sha256(data));
-  }
-
-  export function zstdCompress(data: string, level: number): number[] {
-    return unwrap<number[]>(_raw_zstd_compress(data, level));
-  }
-
-  export function zstdDecompress(data: number[]): string {
-    return unwrap<string>(_raw_zstd_decompress(JSON.stringify(data)));
   }
 }

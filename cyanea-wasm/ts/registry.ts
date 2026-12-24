@@ -76,6 +76,4 @@ export const registry = new Map<string, RegistryEntry>([
 
   // ── Core ─────────────────────────────────────────────────────────────────
   ["Core.sha256",          { fn: (d: unknown) => Core.sha256(d as string), progressive: false }],
-  ["Core.zstdCompress",    { fn: (d: unknown, l: unknown) => Core.zstdCompress(d as string, l as number), progressive: false }],
-  ["Core.zstdDecompress",  { fn: (d: unknown) => Core.zstdDecompress(d as number[]), progressive: false }],
 ]);

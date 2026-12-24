@@ -373,7 +373,8 @@ export type DistanceModel = "p" | "jc" | "k2p";
 export interface RnaStructure {
   structure: string;
   pairs: [number, number][];
-  free_energy: number;
+  free_energy: number | null;
+  n_pairs: number;
 }
 
 /** Protein sequence properties. */
@@ -381,9 +382,7 @@ export interface ProteinProperties {
   molecular_weight: number;
   isoelectric_point: number;
   gravy: number;
-  instability_index: number;
-  extinction_280_reduced: number;
-  extinction_280_oxidized: number;
+  length: number;
 }
 
 /** A simulated sequencing read. */
@@ -404,20 +403,22 @@ export interface CodonUsage {
 export interface AssemblyStats {
   n_contigs: number;
   total_length: number;
+  largest_contig: number;
+  smallest_contig: number;
+  gc_content: number;
   n50: number;
   l50: number;
-  largest: number;
-  gc_content: number;
+  n90: number;
+  l90: number;
 }
 
 // ── Align Module (MSA / POA / Banded) ─────────────────────────────────────
 
 /** Multiple sequence alignment result. */
 export interface MsaResult {
-  alignment: string[];
-  score: number;
+  aligned: string[];
+  n_columns: number;
   n_sequences: number;
-  alignment_length: number;
 }
 
 /** Partial-order alignment consensus result. */
@@ -432,53 +433,59 @@ export interface PoaConsensus {
 /** Kaplan-Meier survival step. */
 export interface KmStep {
   time: number;
-  survival: number;
-  n_at_risk: number;
+  n_risk: number;
   n_events: number;
+  survival: number;
+  std_err: number;
+  ci_lower: number;
+  ci_upper: number;
 }
 
 /** Kaplan-Meier survival analysis result. */
 export interface KmResult {
   steps: KmStep[];
   median_survival: number | null;
-  total_events: number;
-  total_censored: number;
+  n_total: number;
+  n_events: number;
 }
 
 /** Log-rank test result. */
 export interface LogRankResult {
   statistic: number;
   p_value: number;
-  degrees_of_freedom: number;
+  n_groups: number;
 }
 
 /** Cox proportional hazards result. */
 export interface CoxPhResult {
   coefficients: number[];
-  standard_errors: number[];
+  std_errors: number[];
   hazard_ratios: number[];
-  log_likelihood: number;
+  p_values: number[];
+  n_observations: number;
+  n_events: number;
+  converged: boolean;
 }
 
 /** Wright-Fisher simulation result. */
 export interface WrightFisherResult {
-  trajectory: number[];
-  fixation_generation: number | null;
-  final_frequency: number;
+  frequencies: number[];
+  fixation_gen: number | null;
+  final_freq: number;
 }
 
 /** Tajima's D result. */
 export interface TajimaD {
   d: number;
   pi: number;
-  s: number;
+  theta_w: number;
+  segregating_sites: number;
+  n_sequences: number;
 }
 
 /** Hudson's Fst result. */
 export interface FstResult {
   fst: number;
-  numerator: number;
-  denominator: number;
 }
 
 // ── ML Module (Forest / GBDT / HMM / Metrics / CV) ──────────────────────
@@ -486,44 +493,37 @@ export interface FstResult {
 /** Random forest classification result. */
 export interface RandomForestResult {
   predictions: number[];
-  oob_error: number | null;
+  feature_importance: number[];
   n_trees: number;
-  feature_importances: number[];
+  n_classes: number;
 }
 
 /** Gradient-boosted tree regression result. */
 export interface GbdtRegressionResult {
   predictions: number[];
-  n_trees: number;
-  feature_importances: number[];
-  training_loss: number[];
+  feature_importance: number[];
+  n_estimators: number;
 }
 
 /** Gradient-boosted tree classification result. */
 export interface GbdtClassifyResult {
   predictions: number[];
-  probabilities: number[];
-  n_trees: number;
-  feature_importances: number[];
-  training_loss: number[];
+  feature_importance: number[];
+  n_estimators: number;
+  n_classes: number;
 }
 
 /** HMM Viterbi decoding result. */
 export interface HmmViterbiResult {
   path: number[];
   log_probability: number;
-  n_states: number;
-  n_observations: number;
 }
 
 /** Confusion matrix from classification evaluation. */
 export interface ConfusionMatrix {
-  matrix: number[][];
-  labels: number[];
+  matrix: number[];
+  n_classes: number;
   accuracy: number;
-  precision_per_class: number[];
-  recall_per_class: number[];
-  f1_per_class: number[];
 }
 
 /** ROC curve point. */
@@ -554,16 +554,16 @@ export interface PrCurve {
 
 /** Cross-validation result. */
 export interface CvResult {
+  mean_score: number;
+  std_score: number;
   fold_scores: number[];
-  mean: number;
-  std_dev: number;
 }
 
 /** Feature selection result from variance threshold. */
 export interface FeatureSelection {
-  selected_indices: number[];
-  n_selected: number;
-  n_original: number;
+  selected: number[];
+  scores: number[];
+  n_features: number;
 }
 
 // ── Chem Module (SDF / MACCS) ─────────────────────────────────────────────
@@ -571,17 +571,17 @@ export interface FeatureSelection {
 /** SDF-parsed molecule. */
 export interface SdfMolecule {
   name: string;
-  smiles: string;
+  formula: string;
   n_atoms: number;
   n_bonds: number;
-  properties: Record<string, string>;
+  molecular_weight: number;
 }
 
 /** MACCS 166-key fingerprint result. */
 export interface MaccsFingerprint {
   bits: number[];
-  n_bits: number;
-  n_on_bits: number;
+  n_bits_set: number;
+  n_total_bits: number;
 }
 
 // ── StructBio Module (Contact Map / Ramachandran / mmCIF / Kabsch) ──────
@@ -631,19 +631,20 @@ export interface NexusFile {
 export interface NamedTree {
   name: string;
   newick: string;
+  leaf_count: number;
 }
 
 /** Simulated sequence alignment from tree evolution. */
 export interface SimulatedAlignment {
   names: string[];
   sequences: string[];
+  n_substitutions: number;
 }
 
 /** Coalescent tree simulation result. */
 export interface CoalescentTree {
   newick: string;
-  n_samples: number;
-  tmrca: number;
+  n_leaves: number;
 }
 
 // ── IO Module (VCF / BED / GFF3 / BLAST XML / bedGraph / GFA / Fetch) ──
@@ -651,11 +652,11 @@ export interface CoalescentTree {
 /** Parsed VCF variant. */
 export interface VcfVariant {
   chrom: string;
-  pos: number;
-  id: string;
+  position: number;
+  id: string | null;
   ref_allele: string;
-  alt_allele: string;
-  qual: number | null;
+  alt_alleles: string[];
+  quality: number | null;
   filter: string;
 }
 
@@ -666,39 +667,32 @@ export interface BedRecord {
   end: number;
   name: string | null;
   score: number | null;
-  strand: string;
 }
 
 /** Parsed GFF3 gene. */
 export interface Gff3Gene {
-  id: string;
+  gene_id: string;
+  gene_name: string;
   chrom: string;
   start: number;
   end: number;
   strand: string;
-  gene_type: string;
-  name: string | null;
+  n_transcripts: number;
 }
 
 /** BLAST XML hit. */
 export interface BlastXmlHit {
   id: string;
-  definition: string;
+  def: string;
   accession: string;
   length: number;
-  bit_score: number;
-  evalue: number;
-  identity: number;
-  query_from: number;
-  query_to: number;
-  hit_from: number;
-  hit_to: number;
+  n_hsps: number;
 }
 
 /** BLAST XML parse result. */
 export interface BlastXmlResult {
   program: string;
-  query: string;
+  n_iterations: number;
   hits: BlastXmlHit[];
 }
 
@@ -719,10 +713,10 @@ export interface GfaSegment {
 
 /** GFA assembly graph. */
 export interface GfaGraph {
-  segments: GfaSegment[];
+  n_segments: number;
   n_links: number;
   n_paths: number;
-  total_sequence_length: number;
+  segments: GfaSegment[];
 }
 
 // ── Omics Module (Intervals / VEP / CNV / Methylation / Spatial) ──────
@@ -732,15 +726,16 @@ export interface GenomicInterval {
   chrom: string;
   start: number;
   end: number;
-  strand: string;
 }
 
 /** Variant effect prediction result. */
 export interface VariantEffect {
-  consequence: string;
   gene_id: string;
-  gene_name: string | null;
-  distance: number | null;
+  gene_name: string;
+  transcript_id: string;
+  consequence: string;
+  hgvs_c: string | null;
+  hgvs_p: string | null;
 }
 
 /** CNV segment from CBS. */
@@ -748,8 +743,9 @@ export interface CnvSegment {
   chrom: string;
   start: number;
   end: number;
-  mean_value: number;
+  log2_ratio: number;
   n_probes: number;
+  copy_number: number;
 }
 
 /** CpG island. */
@@ -758,8 +754,8 @@ export interface CpgIsland {
   start: number;
   end: number;
   cpg_count: number;
+  obs_exp_ratio: number;
   gc_content: number;
-  observed_expected: number;
 }
 
 /** Spatial autocorrelation result (Moran's I). */
@@ -773,33 +769,33 @@ export interface SpatialAutocorrelation {
 
 /** Geary's C spatial autocorrelation result. */
 export interface GearysC {
-  statistic: number;
-  expected: number;
-  variance: number;
+  c: number;
+  expected_c: number;
   z_score: number;
   p_value: number;
 }
 
 /** Liftover result. */
 export interface LiftoverResult {
-  chrom: string;
-  start: number;
-  end: number;
-  success: boolean;
+  status: string;
+  chrom: string | null;
+  start: number | null;
+  end: number | null;
+  fraction_mapped: number | null;
 }
 
 /** Jaccard similarity between interval sets. */
 export interface JaccardResult {
   jaccard: number;
-  intersection_bases: number;
-  union_bases: number;
+  intersection: number;
+  union_size: number;
 }
 
 /** Closest interval result. */
 export interface ClosestResult {
   query: GenomicInterval;
-  closest: GenomicInterval;
-  distance: number;
+  closest: GenomicInterval | null;
+  distance: number | null;
 }
 
 // ── Sequence Alphabet ──────────────────────────────────────────────────────

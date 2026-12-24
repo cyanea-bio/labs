@@ -80,7 +80,9 @@ cargo check -p cyanea-wasm --features wasm
 ### Build with wasm-pack
 
 ```bash
-wasm-pack build cyanea-wasm --features wasm
+cd cyanea-wasm
+npm install
+npm run build:wasm
 ```
 
 ### TypeScript wrapper
@@ -88,18 +90,22 @@ wasm-pack build cyanea-wasm --features wasm
 ```bash
 cd cyanea-wasm
 npm run build:ts
+npm test
 ```
 
-Published as `@cyanea/bio` on npm. TypeScript types are in `ts/types.ts` with a wrapper in `ts/index.ts`.
+The package is named `@cyanea/bio` and is not on npm yet. TypeScript types are in `ts/types.ts` with a wrapper in `ts/index.ts`.
 
 ### Usage in JavaScript
 
 ```javascript
-import { parseNewick, alignDna, describe } from '@cyanea/bio';
+import init from '@cyanea/bio/pkg';
+import { Phylo, Align, Stats } from '@cyanea/bio';
 
-const tree = parseNewick('((A:0.1,B:0.2):0.3,C:0.4);');
-const alignment = alignDna('ACGT', 'ACGTT', 'local');
-const stats = describe([1.0, 2.0, 3.0, 4.0]);
+await init();
+
+const tree = Phylo.newickInfo('((A:0.1,B:0.2):0.3,C:0.4);');
+const alignment = Align.alignDna('ACGT', 'ACGTT', 'local');
+const stats = Stats.describe([1.0, 2.0, 3.0, 4.0]);
 ```
 
 ## Python (PyO3 / maturin)
