@@ -19,7 +19,7 @@ pub struct KmerCountResult {
 }
 
 /// Maximum k for GPU dispatch (4^14 = 268M entries).
-#[cfg(any(feature = "metal", feature = "cuda"))]
+#[cfg(feature = "metal")]
 const MAX_GPU_K: usize = 14;
 
 /// Counts k-mers in the given DNA sequences using the best available backend.

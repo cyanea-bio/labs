@@ -10,7 +10,7 @@ use crate::EpiError;
 
 /// Result of differential binding analysis for a region.
 #[derive(Debug, Clone)]
-#[cfg_attr(feature = "serde", serialize, deserialize)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct DiffResult {
     /// Region name/ID.
     pub region_id: String,

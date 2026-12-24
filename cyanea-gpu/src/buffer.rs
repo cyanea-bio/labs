@@ -188,26 +188,20 @@ impl Summarizable for Buffer {
         } else {
             "device-only"
         };
+        #[allow(unused_mut)] // unused when no GPU backend is enabled
+        let mut device_status = String::new();
         #[cfg(feature = "metal")]
-        let device_status = if self.metal_buffer.is_some() {
-            ", metal-backed"
-        } else {
-            ""
-        };
+        if self.metal_buffer.is_some() {
+            device_status.push_str(", metal-backed");
+        }
         #[cfg(feature = "cuda")]
-        let device_status = if self.cuda_slice.is_some() {
-            ", cuda-backed"
-        } else {
-            ""
-        };
+        if self.cuda_slice.is_some() {
+            device_status.push_str(", cuda-backed");
+        }
         #[cfg(feature = "wgpu")]
-        let device_status = if self.wgpu_buffer.is_some() {
-            ", wgpu-backed"
-        } else {
-            ""
-        };
-        #[cfg(not(any(feature = "metal", feature = "cuda", feature = "wgpu")))]
-        let device_status = "";
+        if self.wgpu_buffer.is_some() {
+            device_status.push_str(", wgpu-backed");
+        }
         format!(
             "Buffer({} f64s, {}, {}{})",
             self.len, self.origin, host_status, device_status
