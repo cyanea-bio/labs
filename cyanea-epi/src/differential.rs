@@ -1,9 +1,12 @@
 //! Differential binding and accessibility analysis.
 //!
-//! This module provides DESeq2-style differential analysis for count data at peaks.
+//! Counts are normalized with the median of ratios method of DESeq2, then each
+//! peak is tested with Welch's t-test.
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
+
+use cyanea_stats::testing::t_test_two_sample;
 
 use crate::error::Result;
 use crate::EpiError;
@@ -16,7 +19,7 @@ pub struct DiffResult {
     pub region_id: String,
     /// Log2 fold change (group1 / group2).
     pub log2_fc: f64,
-    /// P-value from Wald test.
+    /// Two-sided p-value of Welch's t-test.
     pub p_value: f64,
     /// Q-value (BH-corrected p-value).
     pub q_value: f64,
@@ -26,11 +29,13 @@ pub struct DiffResult {
     pub mean_count_2: f64,
 }
 
-/// Perform differential peak analysis using negative binomial model.
+/// Perform differential peak analysis on normalized counts.
 ///
 /// Input: count matrix (peaks x samples), conditions (group assignment for each sample).
 /// Groups must be 0 or 1.
-/// Uses size factor normalization and Wald test for differential abundance.
+/// Uses size factor normalization (median of ratios) and Welch's t-test per peak.
+/// This is not the negative binomial model of DESeq2. A group with a single
+/// sample gives a p-value of 1.
 pub fn differential_peaks(
     count_matrix: &[Vec<u32>],
     conditions: &[u8],
@@ -52,9 +57,6 @@ pub fn differential_peaks(
 
     // Compute size factors (median of ratios)
     let size_factors = compute_size_factors(count_matrix)?;
-
-    // Normalize counts (precomputed for reuse if needed)
-    let _normalized = normalize_counts(count_matrix, &size_factors)?;
 
     // Separate by condition
     let mut group1_indices = Vec::new();
@@ -102,16 +104,7 @@ pub fn differential_peaks(
 
         let log2_fc = (mean1 / mean2.max(1e-10)).log2();
 
-        // Welch's t-test (unequal variance)
-        let var1 = g1_counts.iter().map(|x| (x - mean1).powi(2)).sum::<f64>()
-            / g1_counts.len().max(1) as f64;
-        let var2 = g2_counts.iter().map(|x| (x - mean2).powi(2)).sum::<f64>()
-            / g2_counts.len().max(1) as f64;
-
-        let se = (var1 / g1_counts.len() as f64 + var2 / g2_counts.len() as f64).sqrt();
-        let t_stat = if se > 0.0 { (mean1 - mean2) / se } else { 0.0 };
-
-        let p_value = t_test_pvalue(t_stat, (g1_counts.len() + g2_counts.len() - 2) as f64);
+        let p_value = welch_p_value(&g1_counts, &g2_counts);
 
         results.push(DiffResult {
             region_id,
@@ -168,104 +161,15 @@ fn compute_size_factors(count_matrix: &[Vec<u32>]) -> Result<Vec<f64>> {
     Ok(size_factors)
 }
 
-/// Normalize count matrix using size factors.
-fn normalize_counts(count_matrix: &[Vec<u32>], size_factors: &[f64]) -> Result<Vec<Vec<f64>>> {
-    Ok(count_matrix
-        .iter()
-        .map(|counts| {
-            counts
-                .iter()
-                .zip(size_factors.iter())
-                .map(|(&c, &sf)| (c as f64) / sf.max(1e-10))
-                .collect()
-        })
-        .collect())
-}
-
-/// Two-tailed t-test p-value from t-statistic.
-fn t_test_pvalue(t: f64, df: f64) -> f64 {
-    // Approximation using normal for large df
-    if df > 30.0 {
-        normal_pvalue(t)
-    } else {
-        // Use approximate Student's t distribution
-        let abs_t = t.abs();
-        let prob = if abs_t > 10.0 {
-            1e-10
-        } else {
-            let beta_arg = df / (df + abs_t * abs_t);
-            beta_incomplete(df / 2.0, 0.5, beta_arg)
-        };
-        (2.0 * prob).min(1.0)
+/// Two-sided p-value of Welch's t-test (unequal variances).
+///
+/// Returns 1 when there is nothing to test: a group with fewer than two
+/// samples, or no variance in either group.
+fn welch_p_value(group1: &[f64], group2: &[f64]) -> f64 {
+    match t_test_two_sample(group1, group2, false) {
+        Ok(test) if !test.p_value.is_nan() => test.p_value,
+        _ => 1.0,
     }
-}
-
-/// Approximate incomplete beta function.
-#[allow(unused_variables)]
-fn beta_incomplete(_a: f64, _b: f64, x: f64) -> f64 {
-    if x <= 0.0 {
-        0.0
-    } else if x >= 1.0 {
-        1.0
-    } else {
-        // Use normal approximation for common cases
-        let z = normal_quantile(x);
-        normal_cdf(z)
-    }
-}
-
-/// Standard normal CDF approximation.
-fn normal_cdf(z: f64) -> f64 {
-    0.5 * (1.0 + erf_approx(z / std::f64::consts::SQRT_2))
-}
-
-/// Standard normal quantile (inverse CDF).
-fn normal_quantile(p: f64) -> f64 {
-    if p <= 0.0 {
-        f64::NEG_INFINITY
-    } else if p >= 1.0 {
-        f64::INFINITY
-    } else if p < 0.5 {
-        -normal_quantile(1.0 - p)
-    } else {
-        // Rational approximation
-        let t = (1.0 / (1.0 - p)).sqrt();
-        let c = [2.515517, 0.802853, 0.010328];
-        let d = [1.432788, 0.189269, 0.001308];
-
-        let num = c[0] + c[1] * t + c[2] * t * t;
-        let den = 1.0 + d[0] * t + d[1] * t * t + d[2] * t * t * t;
-
-        t - num / den
-    }
-}
-
-/// Approximate error function.
-fn erf_approx(x: f64) -> f64 {
-    let sign = if x >= 0.0 { 1.0 } else { -1.0 };
-    let x = x.abs();
-
-    let p = 0.3275911;
-    let a1 = 0.254829592;
-    let a2 = -0.284496736;
-    let a3 = 1.421413741;
-    let a4 = -1.453152027;
-    let a5 = 1.061405429;
-
-    let t = 1.0 / (1.0 + p * x);
-    let poly = t * (a1 + t * (a2 + t * (a3 + t * (a4 + t * a5))));
-
-    sign * (1.0 - poly * (-x * x).exp())
-}
-
-/// Normal-based p-value.
-fn normal_pvalue(z: f64) -> f64 {
-    (erfc_approx(z.abs() / std::f64::consts::SQRT_2) / 2.0).min(1.0)
-}
-
-/// Complementary error function.
-fn erfc_approx(x: f64) -> f64 {
-    1.0 - erf_approx(x)
 }
 
 /// Apply Benjamini-Hochberg correction to p-values in-place.
@@ -340,6 +244,31 @@ mod tests {
             assert!(!result.log2_fc.is_nan());
             assert!(result.p_value >= 0.0 && result.p_value <= 1.0);
         }
+    }
+
+    #[test]
+    fn p_value_matches_reference_value() {
+        // t = -6.793662, df = 4.351931; the expected value comes from integrating
+        // the Student t density numerically.
+        let p = welch_p_value(&[10.0, 12.0, 11.0, 13.0], &[20.0, 22.0, 19.0, 25.0]);
+        assert!((p - 0.001_796_718).abs() < 1e-6, "got {p}");
+    }
+
+    #[test]
+    fn p_value_falls_as_the_difference_grows() {
+        let base = [10.0, 12.0, 11.0];
+        let p: Vec<f64> = [0.0, 2.0, 5.0, 20.0]
+            .iter()
+            .map(|shift| welch_p_value(&base, &base.map(|x| x + shift)))
+            .collect();
+        assert!((p[0] - 1.0).abs() < 1e-9);
+        assert!(p.windows(2).all(|w| w[1] < w[0]), "got {p:?}");
+    }
+
+    #[test]
+    fn p_value_is_one_without_replicates_or_variance() {
+        assert_eq!(welch_p_value(&[10.0], &[50.0]), 1.0);
+        assert_eq!(welch_p_value(&[10.0, 10.0], &[50.0, 50.0]), 1.0);
     }
 
     #[test]
