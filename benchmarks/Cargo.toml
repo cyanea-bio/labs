@@ -7,7 +7,7 @@ publish = false
 [dev-dependencies]
 cyanea-seq = { path = "../cyanea-seq" }
 cyanea-align = { path = "../cyanea-align", features = ["simd"] }
-bio = "3"
+bio = "4"
 criterion = { workspace = true }
 
 [[bench]]

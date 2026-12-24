@@ -100,7 +100,9 @@ fn build_repository(config: &CramConfig) -> Result<noodles_fasta::Repository> {
                 .map_err(|e| {
                     CyaneaError::Parse(format!("reference FASTA {}: {e}", ref_path.display()))
                 })?;
-            Ok(noodles_fasta::Repository::new(records))
+            Ok(noodles_fasta::Repository::new(
+                noodles_fasta::repository::adapters::Records::from(records),
+            ))
         }
         None => Ok(noodles_fasta::Repository::default()),
     }
@@ -122,7 +124,7 @@ fn cigar_kind_char(kind: CigarKind) -> char {
 
 /// Convert a noodles CRAM record into our SamRecord.
 fn convert_record(
-    record: &noodles_cram::Record,
+    record: &noodles_sam::alignment::RecordBuf,
     header: &noodles_sam::Header,
 ) -> Result<SamRecord> {
     // Read name
@@ -137,7 +139,7 @@ fn convert_record(
 
     // Reference name
     let rname = record
-        .reference_sequence(header.reference_sequences())
+        .reference_sequence(header)
         .and_then(|r| r.ok())
         .map(|(name, _)| String::from_utf8_lossy(name).to_string())
         .unwrap_or_else(|| "*".to_string());
@@ -149,12 +151,12 @@ fn convert_record(
         .unwrap_or(0);
 
     // Mapping quality (returns Option<MappingQuality> directly)
-    let mapq = record.mapping_quality().map(|m| u8::from(m)).unwrap_or(255);
+    let mapq = record.mapping_quality().map(u8::from).unwrap_or(255);
 
     // CIGAR string — reconstruct from features
     let cigar = {
         use noodles_sam::alignment::record::Cigar as CigarTrait;
-        let cigar_obj = <noodles_cram::Record as noodles_sam::alignment::Record>::cigar(record);
+        let cigar_obj = record.cigar();
         if cigar_obj.is_empty() {
             "*".to_string()
         } else {
@@ -204,7 +206,7 @@ fn convert_record(
 
     // Mate reference name (RNEXT)
     let rnext = record
-        .mate_reference_sequence(header.reference_sequences())
+        .mate_reference_sequence(header)
         .and_then(|r| r.ok())
         .map(|(name, _)| {
             let mate_name = String::from_utf8_lossy(name).to_string();
@@ -247,9 +249,12 @@ mod tests {
     use tempfile::NamedTempFile;
 
     use noodles_core::Position;
+    use noodles_sam::alignment::io::Write as _;
+    use noodles_sam::alignment::record::cigar::Op;
     use noodles_sam::alignment::record::Flags;
     use noodles_sam::alignment::record::MappingQuality;
     use noodles_sam::alignment::record_buf::{QualityScores as QualBuf, Sequence as SeqBuf};
+    use noodles_sam::alignment::RecordBuf;
     use noodles_sam::header::record::value::map::ReferenceSequence;
     use noodles_sam::header::record::value::Map;
     use std::num::NonZeroUsize;
@@ -278,7 +283,7 @@ mod tests {
                 Sequence::from(vec![b'A'; REF_LEN]),
             ),
         ];
-        noodles_fasta::Repository::new(ref_seqs)
+        noodles_fasta::Repository::new(noodles_fasta::repository::adapters::Records::from(ref_seqs))
     }
 
     /// Write a temp FASTA reference file matching our test header.
@@ -303,8 +308,9 @@ mod tests {
         writer.write_file_header(&header).unwrap();
 
         for rec in recs {
-            let cram_rec = rec.to_cram_record();
-            writer.write_record(&header, cram_rec).unwrap();
+            writer
+                .write_alignment_record(&header, &rec.to_record())
+                .unwrap();
         }
         writer.try_finish(&header).unwrap();
 
@@ -364,31 +370,35 @@ mod tests {
             }
         }
 
-        fn to_cram_record(&self) -> noodles_cram::Record {
-            let mut builder = noodles_cram::Record::builder();
-
-            builder = builder.set_bam_flags(Flags::from(self.flag));
+        fn to_record(&self) -> RecordBuf {
+            // Missing qualities are stored as 0xFF per base, as htslib does. The
+            // noodles writer leaves them out, which gives an unreadable file.
+            let qual = if self.qual.is_empty() {
+                vec![0xFF; self.seq.len()]
+            } else {
+                self.qual.clone()
+            };
+            let mut builder = RecordBuf::builder()
+                .set_name(self.qname)
+                .set_flags(Flags::from(self.flag))
+                .set_sequence(SeqBuf::from(self.seq.as_bytes().to_vec()))
+                .set_quality_scores(QualBuf::from(qual));
 
             if let Some(ref_id) = self.ref_id {
                 builder = builder.set_reference_sequence_id(ref_id);
             }
             if let Some(pos) = self.pos {
-                builder = builder.set_alignment_start(Position::try_from(pos).unwrap());
+                builder = builder
+                    .set_alignment_start(Position::try_from(pos).unwrap())
+                    .set_cigar(
+                        [Op::new(CigarKind::Match, self.seq.len())]
+                            .into_iter()
+                            .collect(),
+                    );
             }
             if let Some(mapq) = self.mapq {
                 builder = builder.set_mapping_quality(MappingQuality::new(mapq).unwrap());
             }
-
-            builder = builder.set_read_length(self.seq.len());
-
-            if !self.seq.is_empty() {
-                builder = builder.set_bases(SeqBuf::from(self.seq.as_bytes().to_vec()));
-            }
-            if !self.qual.is_empty() {
-                builder = builder.set_quality_scores(QualBuf::from(self.qual.clone()));
-            }
-
-            builder = builder.set_name(self.qname);
 
             builder.build()
         }

@@ -3,7 +3,9 @@
 //! Compares Smith-Waterman alignment and FM-index construction/search
 //! at multiple sequence lengths with identical scoring parameters.
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 
 // --- Cyanea imports ---
 use cyanea_align::scoring::{ScoringMatrix, ScoringScheme};
@@ -78,9 +80,8 @@ fn bench_smith_waterman(c: &mut Criterion) {
         });
 
         // rust-bio: local alignment (pairwise::Aligner)
-        // rust-bio uses: gap_open = open + extend for first gap base,
-        // then gap_extend for subsequent bases.
-        // To match our affine model (open=-5, extend=-2): pass gap_open=-5, gap_extend=-2.
+        // Since version 4, rust-bio charges gap_open for the first gap base and
+        // gap_extend for each further one, which is our affine model.
         group.bench_with_input(BenchmarkId::new("rust_bio", len), &len, |b, _| {
             b.iter(|| {
                 let mut aligner = Aligner::with_capacity(

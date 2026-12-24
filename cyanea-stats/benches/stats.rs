@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, Criterion};
 use cyanea_stats::correlation::{pearson, CorrelationMatrix};
 use cyanea_stats::descriptive::describe;
 use cyanea_stats::reduction::pca;

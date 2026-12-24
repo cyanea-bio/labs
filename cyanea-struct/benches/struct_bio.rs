@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, Criterion};
 use cyanea_struct::contact::compute_contact_map;
 use cyanea_struct::pdb::parse_pdb;
 use cyanea_struct::superposition::kabsch_points;

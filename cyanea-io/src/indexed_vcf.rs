@@ -11,7 +11,7 @@ use cyanea_omics::variant::{Variant, VariantFilter};
 
 /// An indexed VCF reader for random-access region queries.
 pub struct IndexedVcfReader {
-    reader: noodles_vcf::io::IndexedReader<noodles_bgzf::Reader<std::fs::File>>,
+    reader: noodles_vcf::io::IndexedReader<noodles_bgzf::io::Reader<std::fs::File>>,
     header: noodles_vcf::Header,
 }
 
@@ -42,7 +42,7 @@ impl IndexedVcfReader {
         let vcf_gz_path = vcf_gz_path.as_ref();
         let index_path = index_path.as_ref();
 
-        let index = noodles_tabix::read(index_path).map_err(|e| {
+        let index = noodles_tabix::fs::read(index_path).map_err(|e| {
             CyaneaError::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
                 format!("{}: {}", index_path.display(), e),
@@ -63,7 +63,7 @@ impl IndexedVcfReader {
     }
 
     fn from_reader(
-        mut reader: noodles_vcf::io::IndexedReader<noodles_bgzf::Reader<std::fs::File>>,
+        mut reader: noodles_vcf::io::IndexedReader<noodles_bgzf::io::Reader<std::fs::File>>,
     ) -> Result<Self> {
         let header = reader
             .read_header()
@@ -90,7 +90,7 @@ impl IndexedVcfReader {
             .map_err(|e| CyaneaError::Parse(format!("VCF query failed: {e}")))?;
 
         let mut variants = Vec::new();
-        for result in query {
+        for result in query.records() {
             let noodles_rec =
                 result.map_err(|e| CyaneaError::Parse(format!("error reading VCF record: {e}")))?;
 
@@ -143,8 +143,8 @@ fn convert_noodles_vcf_record(
     let alt_alleles: Vec<Vec<u8>> = record
         .alternate_bases()
         .iter()
-        .filter_map(|alt_result: std::io::Result<&str>| {
-            let s = alt_result.ok()?;
+        .filter_map(|alt_result: std::io::Result<Option<&str>>| {
+            let s = alt_result.ok()??;
             if s == "." {
                 None
             } else {
@@ -195,16 +195,19 @@ mod tests {
         let mut vcf_gz_file = tempfile::NamedTempFile::with_suffix(".vcf.gz").unwrap();
         {
             let mut bgzf_writer =
-                noodles_bgzf::Writer::new(std::io::BufWriter::new(&mut vcf_gz_file));
+                noodles_bgzf::io::Writer::new(std::io::BufWriter::new(&mut vcf_gz_file));
             bgzf_writer.write_all(vcf_content.as_bytes()).unwrap();
             bgzf_writer.try_finish().unwrap();
         }
         vcf_gz_file.flush().unwrap();
 
         // Create tabix index from the bgzipped VCF path
-        let index = noodles_vcf::index(vcf_gz_file.path()).unwrap();
+        let index = noodles_vcf::fs::index(vcf_gz_file.path()).unwrap();
         let tbi_file = tempfile::NamedTempFile::with_suffix(".tbi").unwrap();
-        noodles_tabix::write(tbi_file.path(), &index).unwrap();
+        let noodles_vcf::Index::Tabix(index) = index else {
+            panic!("expected a tabix index");
+        };
+        noodles_tabix::fs::write(tbi_file.path(), &index).unwrap();
 
         (vcf_gz_file, tbi_file)
     }
