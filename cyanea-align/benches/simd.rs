@@ -3,7 +3,9 @@
 //! Measures SIMD vs scalar performance for score-only Smith-Waterman,
 //! and banded alignment scaling across different bandwidths.
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 
 use cyanea_align::scoring::{ScoringMatrix, ScoringScheme};
 use cyanea_align::simd::banded_sw;

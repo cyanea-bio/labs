@@ -15,7 +15,7 @@ use noodles_sam::alignment::record::cigar::op::Kind as CigarKind;
 
 /// An indexed BAM reader for random-access region queries.
 pub struct IndexedBamReader {
-    reader: noodles_bam_crate::io::IndexedReader<noodles_bgzf::Reader<std::fs::File>>,
+    reader: noodles_bam_crate::io::IndexedReader<noodles_bgzf::io::Reader<std::fs::File>>,
     header: noodles_sam::Header,
 }
 
@@ -42,7 +42,7 @@ impl IndexedBamReader {
         let bam_path = bam_path.as_ref();
         let bai_path = bai_path.as_ref();
 
-        let index = noodles_bam_crate::bai::read(bai_path).map_err(|e| {
+        let index = noodles_bam_crate::bai::fs::read(bai_path).map_err(|e| {
             CyaneaError::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
                 format!("{}: {}", bai_path.display(), e),
@@ -62,7 +62,7 @@ impl IndexedBamReader {
     }
 
     fn from_reader(
-        mut reader: noodles_bam_crate::io::IndexedReader<noodles_bgzf::Reader<std::fs::File>>,
+        mut reader: noodles_bam_crate::io::IndexedReader<noodles_bgzf::io::Reader<std::fs::File>>,
     ) -> Result<Self> {
         let header = reader
             .read_header()
@@ -96,7 +96,7 @@ impl IndexedBamReader {
             .map_err(|e| CyaneaError::Parse(format!("BAM query failed: {e}")))?;
 
         let mut records = Vec::new();
-        for result in query {
+        for result in query.records() {
             let noodles_rec =
                 result.map_err(|e| CyaneaError::Parse(format!("error reading BAM record: {e}")))?;
 
@@ -142,7 +142,7 @@ pub fn create_bai_index(bam_path: &Path, bai_path: &Path) -> Result<()> {
         .read_header()
         .map_err(|e| CyaneaError::Parse(format!("failed to read BAM header: {e}")))?;
 
-    let mut indexer = Indexer::<LinearIndex>::new(14, 5);
+    let mut indexer = Indexer::<LinearIndex>::default();
     let mut record = noodles_bam_crate::Record::default();
 
     loop {
@@ -180,7 +180,7 @@ pub fn create_bai_index(bam_path: &Path, bai_path: &Path) -> Result<()> {
     let ref_count = header.reference_sequences().len();
     let index = indexer.build(ref_count);
 
-    noodles_bam_crate::bai::write(bai_path, &index).map_err(|e| {
+    noodles_bam_crate::bai::fs::write(bai_path, &index).map_err(|e| {
         CyaneaError::Io(std::io::Error::new(
             std::io::ErrorKind::Other,
             format!("{}: {}", bai_path.display(), e),
@@ -373,7 +373,7 @@ mod tests {
             let mut reader = noodles_bam_crate::io::Reader::new(std::io::Cursor::new(&bam_buf));
             reader.read_header().unwrap();
 
-            let mut indexer = Indexer::<LinearIndex>::new(14, 5);
+            let mut indexer = Indexer::<LinearIndex>::default();
             let mut record = noodles_bam_crate::Record::default();
 
             loop {
@@ -407,7 +407,7 @@ mod tests {
         };
 
         let bai_file = tempfile::NamedTempFile::with_suffix(".bai").unwrap();
-        noodles_bam_crate::bai::write(bai_file.path(), &index).unwrap();
+        noodles_bam_crate::bai::fs::write(bai_file.path(), &index).unwrap();
 
         (bam_file, bai_file)
     }

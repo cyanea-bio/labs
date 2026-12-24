@@ -9,7 +9,7 @@ Optional system dependencies for specific features:
 
 | Feature | System requirement |
 |---------|-------------------|
-| `h5ad` | HDF5 1.10.x (`brew install hdf5@1.10` / `apt install libhdf5-dev`) |
+| `h5ad` | HDF5 1.10 or newer (`brew install hdf5` / `apt install libhdf5-dev`) |
 | `cuda` | CUDA toolkit with `nvcc` in PATH |
 | `metal` | macOS with Xcode Command Line Tools |
 | `wgpu` | Vulkan, Metal, or DX12 runtime |
@@ -272,7 +272,7 @@ Common `--features` flags for specific use cases:
 | Alignment + WFA | `cargo test -p cyanea-align --features wfa` |
 | Alignment + GPU (macOS) | `cargo test -p cyanea-align --features metal` |
 | Alignment + GPU (NVIDIA) | `cargo test -p cyanea-align --features cuda` |
-| Omics + h5ad | `HDF5_DIR="$(brew --prefix hdf5@1.10)" cargo test -p cyanea-omics --features h5ad` |
+| Omics + h5ad | `cargo test -p cyanea-omics --features h5ad` |
 | Omics + Zarr | `cargo test -p cyanea-omics --features zarr` |
 | Omics + single-cell | `cargo test -p cyanea-omics --features single-cell` |
 | Phylo + tree construction | `cargo test -p cyanea-phylo --features ml` |
@@ -293,12 +293,12 @@ Common `--features` flags for specific use cases:
 error: could not find HDF5 library
 ```
 
-Install HDF5 1.10.x and set the path:
+Install HDF5 1.10 or newer. Set the path if the build does not find it:
 
 ```bash
 # macOS
-brew install hdf5@1.10
-export HDF5_DIR="$(brew --prefix hdf5@1.10)"
+brew install hdf5
+export HDF5_DIR="$(brew --prefix hdf5)"
 
 # Linux
 sudo apt install libhdf5-dev
@@ -352,4 +352,4 @@ Use `parse_cram_default()` for CRAM files that don't need an external reference.
 
 ### Noodles version alignment
 
-The CRAM feature uses `noodles-cram` 0.72, which pins specific versions of `noodles-sam` (0.67), `noodles-fasta` (0.46), and `noodles-core` (0.15). These are managed in the workspace `[workspace.dependencies]` section -- do not override them in individual crates.
+The noodles crates are released as a set and depend on each other's exact minor versions. We use the set of `noodles` 0.122 (`noodles-cram` 0.105, `noodles-sam` 0.96). They are managed in the workspace `[workspace.dependencies]` section -- do not override them in individual crates.

@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-[dependencies]
+[dev-dependencies]
 cyanea-seq = { path = "../cyanea-seq" }
 cyanea-align = { path = "../cyanea-align", features = ["simd"] }
-bio = "3"
+bio = "4"
 criterion = { workspace = true }
 
 [[bench]]

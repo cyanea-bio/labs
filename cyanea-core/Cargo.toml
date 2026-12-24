@@ -16,7 +16,7 @@ default = ["std"]
 std = ["io", "memmap2", "zstd", "flate2"]
 # The standard library: `CyaneaError::Io` and `hash::sha256_file`. Without
 # `io` (and so without `std`) the crate is `no_std` + `alloc`.
-io = ["thiserror/std", "sha2/std", "hex/std"]
+io = ["thiserror/std", "hex/std"]
 wasm = []
 serde = ["dep:serde"]
 

@@ -21,8 +21,5 @@ cyanea-core = { path = "../cyanea-core", version = "0.1.0", default-features = f
 serde = { workspace = true, optional = true }
 thiserror = { workspace = true, features = ["std"] }
 
-[dev-dependencies]
-proptest = { workspace = true }
-
 [lints]
 workspace = true

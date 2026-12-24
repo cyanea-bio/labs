@@ -12,7 +12,7 @@ categories = ["science"]
 
 [features]
 default = ["std"]
-std = ["cyanea-core/io", "sha2/std", "hex/std"]
+std = ["cyanea-core/io", "hex/std"]
 wasm = []
 serde = ["dep:serde", "cyanea-core/serde"]
 parallel = ["dep:rayon", "std"]

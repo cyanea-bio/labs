@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, Criterion};
 use cyanea_ml::cluster::{dbscan, kmeans, DbscanConfig, KMeansConfig};
 use cyanea_ml::distance::{pairwise_distances, DistanceMetric};
 use cyanea_ml::reduction::{pca, tsne, PcaConfig, TsneConfig};

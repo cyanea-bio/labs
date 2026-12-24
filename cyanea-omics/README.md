@@ -53,7 +53,7 @@ let merged = set.merge();
 | `std` | Yes | Standard library support |
 | `wasm` | No | WASM target marker |
 | `serde` | No | Serialize/Deserialize derives |
-| `h5ad` | No | HDF5 `.h5ad` I/O (requires system HDF5 1.10.x) |
+| `h5ad` | No | HDF5 `.h5ad` I/O (requires system HDF5 1.10 or newer) |
 | `zarr` | No | Zarr v3 directory I/O (pure Rust) |
 | `single-cell` | No | Single-cell analysis pipeline (HVG, clustering, trajectory, markers, integration) |
 

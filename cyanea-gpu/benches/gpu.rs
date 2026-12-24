@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
 use cyanea_gpu::{Backend, CpuBackend, DistanceMetricGpu};
 
 /// Deterministic pseudo-random f64 values in [0, 1) using an LCG.

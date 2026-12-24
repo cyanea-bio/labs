@@ -573,7 +573,7 @@ EM phasing, haplotype block detection, and diversity statistics.
 - `obsm` / `varm` -- 2D embedding matrices (e.g. PCA, UMAP)
 - `layers` -- alternative dense or sparse matrices
 
-**System requirement:** HDF5 1.10.x library (`brew install hdf5@1.10` on macOS, `apt install libhdf5-dev` on Linux). Build with `HDF5_DIR="$(brew --prefix hdf5@1.10)"`. Note: hdf5-sys 0.8 does not support HDF5 2.0.
+**System requirement:** the HDF5 library, 1.10 or newer (`brew install hdf5` on macOS, `apt install libhdf5-dev` on Linux). Set `HDF5_DIR` if the build does not find it.
 
 ### Zarr reader/writer (`zarr.rs`, feature: `zarr`)
 
@@ -821,7 +821,7 @@ Guide RNA on-target scoring (Rule Set 2), CFD off-target scoring, off-target sit
 - `cyanea-core` -- error types, traits
 - `cyanea-stats` (optional, `single-cell` feature) -- statistical tests, BH correction
 - `cyanea-ml` (optional, `single-cell` feature) -- PCA, k-means, distance metrics
-- `hdf5` 0.8 (optional, `h5ad` feature) -- HDF5 bindings
+- `hdf5-metno` 0.15 (optional, `h5ad` feature) -- HDF5 bindings
 - `ndarray` 0.15 (optional, `h5ad` feature) -- array types for HDF5 interop
 - `zarrs` 0.18 (optional, `zarr` feature) -- Zarr v3 storage
 - `serde_json` (optional, `zarr` feature) -- metadata serialization

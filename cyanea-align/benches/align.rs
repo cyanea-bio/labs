@@ -1,4 +1,6 @@
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
+use std::hint::black_box;
+
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
 use cyanea_align::msa::progressive_msa;
 use cyanea_align::scoring::{ScoringMatrix, ScoringScheme};
 use cyanea_align::simd::{banded_nw, banded_sw};
