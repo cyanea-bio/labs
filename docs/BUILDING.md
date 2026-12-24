@@ -298,8 +298,6 @@ export HDF5_DIR="$(brew --prefix hdf5@1.10)"
 sudo apt install libhdf5-dev
 ```
 
-Note: `hdf5-sys` 0.8 does not support HDF5 2.0.
-
 ### Python version mismatch
 
 ```
