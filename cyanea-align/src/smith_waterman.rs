@@ -48,12 +48,12 @@ pub fn smith_waterman(
     // Fill
     for i in 1..rows {
         for j in 1..cols {
-            // E: gap in query (insertion — consuming target[j-1])
+            // E: gap in query (deletion — consuming target[j-1])
             e[idx(i, j)] = (h[idx(i, j - 1)] + gap_open)
                 .max(e[idx(i, j - 1)] + gap_extend)
                 .max(0);
 
-            // F: gap in target (deletion — consuming query[i-1])
+            // F: gap in target (insertion — consuming query[i-1])
             f[idx(i, j)] = (h[idx(i - 1, j)] + gap_open)
                 .max(f[idx(i - 1, j)] + gap_extend)
                 .max(0);
@@ -140,7 +140,7 @@ pub fn smith_waterman(
             State::E => {
                 aligned_query.push(b'-');
                 aligned_target.push(target[j - 1]);
-                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
 
                 if e[idx(i, j)] == h[idx(i, j - 1)] + gap_open {
                     state = State::H;
@@ -150,7 +150,7 @@ pub fn smith_waterman(
             State::F => {
                 aligned_query.push(query[i - 1]);
                 aligned_target.push(b'-');
-                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
 
                 if f[idx(i, j)] == h[idx(i - 1, j)] + gap_open {
                     state = State::H;

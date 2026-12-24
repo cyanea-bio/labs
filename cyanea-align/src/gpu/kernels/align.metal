@@ -100,13 +100,13 @@ kernel void align_pairs(
             int sub = (q_base == t_base || (q_base ^ 32) == t_base ||
                        q_base == (t_base ^ 32)) ? match_score : mismatch_score;
 
-            // E: gap in query (insertion)
+            // E: gap in query (deletion)
             int e_open = h_left + gap_open;
             int e_ext = (b > 0) ? e_band[b - 1] + gap_extend : -1000000;
             e_band[b] = max(e_open, e_ext);
             uchar tb_e = (e_open >= e_ext) ? 0x04u : 0x00u;
 
-            // F: gap in target (deletion)
+            // F: gap in target (insertion)
             int f_open = h_prev[b] + gap_open;
             int f_ext = f_band[b] + gap_extend;
             f_band[b] = max(f_open, f_ext);

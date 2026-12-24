@@ -8,8 +8,8 @@
 //! Uses the same three-matrix formulation (Gotoh, 1982) as NW:
 //!
 //! - **H** — best score ending in a match/mismatch
-//! - **E** — best score ending in a gap in the query (insertion)
-//! - **F** — best score ending in a gap in the target (deletion)
+//! - **E** — best score ending in a gap in the query (deletion)
+//! - **F** — best score ending in a gap in the target (insertion)
 //!
 //! Differences from global alignment:
 //!
@@ -71,10 +71,10 @@ pub fn semi_global(
     // Fill — identical recurrence to Needleman-Wunsch
     for i in 1..rows {
         for j in 1..cols {
-            // E: gap in query (insertion — consuming target[j-1])
+            // E: gap in query (deletion — consuming target[j-1])
             e[idx(i, j)] = (h[idx(i, j - 1)] + gap_open).max(e[idx(i, j - 1)] + gap_extend);
 
-            // F: gap in target (deletion — consuming query[i-1])
+            // F: gap in target (insertion — consuming query[i-1])
             f[idx(i, j)] = (h[idx(i - 1, j)] + gap_open).max(f[idx(i - 1, j)] + gap_extend);
 
             // H: match/mismatch
@@ -169,7 +169,7 @@ pub fn semi_global(
                 // Gap in query — consume target[j-1]
                 aligned_query.push(b'-');
                 aligned_target.push(target[j - 1]);
-                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
 
                 if e[idx(i, j)] == h[idx(i, j - 1)] + gap_open {
                     state = State::H;
@@ -180,7 +180,7 @@ pub fn semi_global(
                 // Gap in target — consume query[i-1]
                 aligned_query.push(query[i - 1]);
                 aligned_target.push(b'-');
-                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
 
                 if f[idx(i, j)] == h[idx(i - 1, j)] + gap_open {
                     state = State::H;

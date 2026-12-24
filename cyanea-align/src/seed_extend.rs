@@ -275,23 +275,23 @@ pub fn seed_extend_align(
                     append_alignment(&mut aligned_query, &mut aligned_target, &mut cigar, &r);
                 }
             } else if q_gap_start < q_gap_end {
-                // Query has extra bases, target doesn't — deletion.
-                let del_len = q_gap_end - q_gap_start;
-                push_cigar(&mut cigar, CigarOp::Deletion(del_len));
+                // Query has extra bases, target doesn't — insertion.
+                let ins_len = q_gap_end - q_gap_start;
+                push_cigar(&mut cigar, CigarOp::Insertion(ins_len));
                 for i in q_gap_start..q_gap_end {
                     aligned_query.push(query[i]);
                     aligned_target.push(b'-');
                 }
-                total_score += scoring.gap_open() + (del_len as i32 - 1) * scoring.gap_extend();
+                total_score += scoring.gap_open() + (ins_len as i32 - 1) * scoring.gap_extend();
             } else if t_gap_start < t_gap_end {
-                // Target has extra bases — insertion.
-                let ins_len = t_gap_end - t_gap_start;
-                push_cigar(&mut cigar, CigarOp::Insertion(ins_len));
+                // Target has extra bases — deletion.
+                let del_len = t_gap_end - t_gap_start;
+                push_cigar(&mut cigar, CigarOp::Deletion(del_len));
                 for i in t_gap_start..t_gap_end {
                     aligned_query.push(b'-');
                     aligned_target.push(target[i]);
                 }
-                total_score += scoring.gap_open() + (ins_len as i32 - 1) * scoring.gap_extend();
+                total_score += scoring.gap_open() + (del_len as i32 - 1) * scoring.gap_extend();
             }
             // If both gap regions are empty or overlapping, skip (seeds are adjacent or overlapping).
         }

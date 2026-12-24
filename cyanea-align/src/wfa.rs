@@ -546,8 +546,8 @@ fn build_result(
                     None => break,
                 };
 
-                // Record an insertion (target consumed, gap in query)
-                ops.push(CigarOp::Insertion(1));
+                // The I wavefront consumes the target only: a deletion in SAM terms.
+                ops.push(CigarOp::Deletion(1));
 
                 match src {
                     ISource::Open => {
@@ -570,7 +570,8 @@ fn build_result(
                     None => break,
                 };
 
-                ops.push(CigarOp::Deletion(1));
+                // The D wavefront consumes the query only: an insertion in SAM terms.
+                ops.push(CigarOp::Insertion(1));
 
                 match src {
                     DSource::Open => {
@@ -615,12 +616,12 @@ fn build_result(
                 qi += 1;
                 ti += 1;
             }
-            CigarOp::Insertion(1) => {
+            CigarOp::Deletion(1) => {
                 aligned_query.push(b'-');
                 aligned_target.push(target[ti]);
                 ti += 1;
             }
-            CigarOp::Deletion(1) => {
+            CigarOp::Insertion(1) => {
                 aligned_query.push(query[qi]);
                 aligned_target.push(b'-');
                 qi += 1;

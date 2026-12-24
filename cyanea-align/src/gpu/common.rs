@@ -183,13 +183,13 @@ pub fn reconstruct_alignment(
             TB_UP if i > 0 => {
                 aligned_query.push(query[i - 1]);
                 aligned_target.push(b'-');
-                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
                 i -= 1;
             }
             TB_LEFT if j > 0 => {
                 aligned_query.push(b'-');
                 aligned_target.push(target[j - 1]);
-                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
                 j -= 1;
             }
             _ => break,
