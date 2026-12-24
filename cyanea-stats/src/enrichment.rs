@@ -296,11 +296,12 @@ pub fn gsea_preranked(
         let mut rng = Xorshift64::new(42);
         let mut null_es = Vec::with_capacity(n_permutations);
 
-        // We permute score assignments: shuffle scores and recompute ES
-        let mut perm_scores: Vec<f64> = scores.to_vec();
+        // Permute the gene labels: the scores keep their rank order and the set
+        // members land on random ranks
+        let mut perm_genes: Vec<usize> = genes.to_vec();
         for _ in 0..n_permutations {
-            fisher_yates_shuffle(&mut perm_scores, &mut rng);
-            let (perm_es, _) = compute_es(genes, &perm_scores, &set_members, n_h, weight);
+            fisher_yates_shuffle(&mut perm_genes, &mut rng);
+            let (perm_es, _) = compute_es(&perm_genes, scores, &set_members, n_h, weight);
             null_es.push(perm_es);
         }
 
@@ -454,7 +455,7 @@ impl Xorshift64 {
 }
 
 /// Fisher-Yates shuffle using our xorshift PRNG.
-fn fisher_yates_shuffle(slice: &mut [f64], rng: &mut Xorshift64) {
+fn fisher_yates_shuffle(slice: &mut [usize], rng: &mut Xorshift64) {
     let n = slice.len();
     for i in (1..n).rev() {
         let j = rng.next_usize(i + 1);
@@ -954,6 +955,37 @@ mod tests {
             "ES={}",
             results[0].enrichment_score
         );
+    }
+
+    #[test]
+    fn gsea_top_and_bottom_sets_are_significant() {
+        let genes: Vec<usize> = (0..50).collect();
+        let scores: Vec<f64> = (0..50).map(|i| 24.5 - i as f64).collect();
+        let gene_sets = vec![
+            GeneSet {
+                name: "top".into(),
+                genes: vec![0, 1, 2, 3, 4],
+            },
+            GeneSet {
+                name: "bottom".into(),
+                genes: vec![45, 46, 47, 48, 49],
+            },
+            GeneSet {
+                name: "spread".into(),
+                genes: vec![4, 14, 24, 34, 44],
+            },
+        ];
+        // The null must move the set members to random ranks. A random set of 5
+        // out of 50 genes takes the 5 top ranks once in about 2 million draws.
+        for weight in [0.0, 1.0] {
+            let r = gsea_preranked(&genes, &scores, &gene_sets, weight, 1000).unwrap();
+            let get = |name: &str| r.iter().find(|x| x.gene_set == name).unwrap();
+            let (top, bottom, spread) = (get("top"), get("bottom"), get("spread"));
+            assert!(top.p_value < 0.01, "weight {weight}: {top:?}");
+            assert!(top.normalized_es > 1.5, "weight {weight}: {top:?}");
+            assert!(bottom.p_value < 0.01, "weight {weight}: {bottom:?}");
+            assert!(spread.p_value > 0.1, "weight {weight}: {spread:?}");
+        }
     }
 
     #[test]
