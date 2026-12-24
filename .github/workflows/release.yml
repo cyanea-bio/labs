@@ -31,9 +31,9 @@ jobs:
     name: Validate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup toolchain install # the version in rust-toolchain.toml
 
       - uses: Swatinem/rust-cache@v2
 
@@ -71,9 +71,9 @@ jobs:
       id-token: write # required for crates.io Trusted Publishing (OIDC)
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup toolchain install # the version in rust-toolchain.toml
 
       - uses: Swatinem/rust-cache@v2
 
@@ -123,7 +123,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Create GitHub Release
         env:
