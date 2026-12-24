@@ -260,34 +260,31 @@ pub fn isotope_pattern(formula: &str, max_peaks: usize) -> Result<Vec<IsotopePea
         .collect())
 }
 
-fn parse_formula(formula: &str) -> Result<BTreeMap<char, u32>> {
+fn parse_formula(formula: &str) -> Result<BTreeMap<&str, u32>> {
     let mut composition = BTreeMap::new();
-    let chars: Vec<char> = formula.chars().collect();
+    let bytes = formula.as_bytes();
     let mut i = 0;
 
-    while i < chars.len() {
-        if chars[i].is_ascii_uppercase() {
-            let element = chars[i];
+    while i < bytes.len() {
+        if !bytes[i].is_ascii_uppercase() {
             i += 1;
-            // Check for lowercase second letter (not needed for single-char elements)
-            // We handle single-char elements; multi-char via first letter only
-            if i < chars.len() && chars[i].is_ascii_lowercase() {
-                // Two-letter element — skip lowercase for now (Cl, Br, Si, etc)
-                i += 1;
-            }
-            // Parse count
-            let mut count = 0u32;
-            while i < chars.len() && chars[i].is_ascii_digit() {
-                count = count * 10 + chars[i].to_digit(10).unwrap();
-                i += 1;
-            }
-            if count == 0 {
-                count = 1;
-            }
-            *composition.entry(element).or_insert(0) += count;
-        } else {
+            continue;
+        }
+
+        // Element symbol: an uppercase letter and at most one lowercase letter.
+        let start = i;
+        i += 1;
+        if i < bytes.len() && bytes[i].is_ascii_lowercase() {
             i += 1;
         }
+        let element = &formula[start..i];
+
+        let mut count = 0u32;
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            count = count * 10 + u32::from(bytes[i] - b'0');
+            i += 1;
+        }
+        *composition.entry(element).or_insert(0) += count.max(1);
     }
 
     if composition.is_empty() {
@@ -297,16 +294,19 @@ fn parse_formula(formula: &str) -> Result<BTreeMap<char, u32>> {
     Ok(composition)
 }
 
-fn element_isotope_pattern(element: char, count: u32) -> Result<Vec<f64>> {
+fn element_isotope_pattern(element: &str, count: u32) -> Result<Vec<f64>> {
     // Natural isotope abundances (M+0, M+1, M+2, ...)
     let base = match element {
-        'C' => vec![0.9893, 0.0107],                      // 12C, 13C
-        'H' => vec![0.999885, 0.000115],                  // 1H, 2H
-        'N' => vec![0.99632, 0.00368],                    // 14N, 15N
-        'O' => vec![0.99757, 0.00038, 0.00205],           // 16O, 17O, 18O
-        'S' => vec![0.9499, 0.0075, 0.0425, 0.0, 0.0001], // 32S, 33S, 34S, skip, 36S
-        'P' => vec![1.0],                                 // 31P (monoisotopic)
-        'F' => vec![1.0],                                 // 19F
+        "C" => vec![0.9893, 0.0107],                      // 12C, 13C
+        "H" => vec![0.999885, 0.000115],                  // 1H, 2H
+        "N" => vec![0.99632, 0.00368],                    // 14N, 15N
+        "O" => vec![0.99757, 0.00038, 0.00205],           // 16O, 17O, 18O
+        "S" => vec![0.9499, 0.0075, 0.0425, 0.0, 0.0001], // 32S, 33S, 34S, skip, 36S
+        "P" => vec![1.0],                                 // 31P (monoisotopic)
+        "F" => vec![1.0],                                 // 19F
+        "Cl" => vec![0.7576, 0.0, 0.2424],                // 35Cl, 37Cl
+        "Br" => vec![0.5069, 0.0, 0.4931],                // 79Br, 81Br
+        "Si" => vec![0.92223, 0.04685, 0.03092],          // 28Si, 29Si, 30Si
         _ => vec![1.0],
     };
 
@@ -870,10 +870,21 @@ mod tests {
     }
 
     #[test]
+    fn test_isotope_pattern_two_letter_elements() {
+        // One Cl gives M+2 at 0.2424 / 0.7576, one Br at 0.4931 / 0.5069.
+        let hcl = isotope_pattern("HCl", 5).unwrap();
+        assert!((hcl[2].abundance - 0.2424 / 0.7576).abs() < 1e-3);
+        let hbr = isotope_pattern("HBr", 5).unwrap();
+        assert!((hbr[2].abundance - 0.4931 / 0.5069).abs() < 1e-3);
+        // Sodium has one stable isotope and must not count as nitrogen.
+        assert_eq!(isotope_pattern("Na", 5).unwrap().len(), 1);
+    }
+
+    #[test]
     fn test_parse_formula() {
         let comp = parse_formula("C6H12O6").unwrap();
-        assert_eq!(comp.get(&'C'), Some(&6));
-        assert_eq!(comp.get(&'H'), Some(&12));
-        assert_eq!(comp.get(&'O'), Some(&6));
+        assert_eq!(comp.get(&"C"), Some(&6));
+        assert_eq!(comp.get(&"H"), Some(&12));
+        assert_eq!(comp.get(&"O"), Some(&6));
     }
 }
