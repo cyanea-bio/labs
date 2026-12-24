@@ -293,13 +293,13 @@ fn banded_align(
             TRACE_UP => {
                 aligned_query.push(query[ci - 1]);
                 aligned_target.push(b'-');
-                ops.push(CigarOp::Deletion(1));
+                ops.push(CigarOp::Insertion(1));
                 ci -= 1;
             }
             TRACE_LEFT => {
                 aligned_query.push(b'-');
                 aligned_target.push(target[cj - 1]);
-                ops.push(CigarOp::Insertion(1));
+                ops.push(CigarOp::Deletion(1));
                 cj -= 1;
             }
             _ => break,

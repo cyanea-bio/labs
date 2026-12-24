@@ -3,8 +3,8 @@
 //! Uses a three-matrix dynamic programming formulation (Gotoh, 1982):
 //!
 //! - **H** — best score ending in a match/mismatch
-//! - **E** — best score ending in a gap in the query (insertion)
-//! - **F** — best score ending in a gap in the target (deletion)
+//! - **E** — best score ending in a gap in the query (deletion)
+//! - **F** — best score ending in a gap in the target (insertion)
 
 use crate::scoring::ScoringScheme;
 use crate::types::{AlignmentResult, CigarOp};
@@ -62,10 +62,10 @@ pub fn needleman_wunsch(
     // Fill
     for i in 1..rows {
         for j in 1..cols {
-            // E: gap in query (insertion — consuming target[j-1])
+            // E: gap in query (deletion — consuming target[j-1])
             e[idx(i, j)] = (h[idx(i, j - 1)] + gap_open).max(e[idx(i, j - 1)] + gap_extend);
 
-            // F: gap in target (deletion — consuming query[i-1])
+            // F: gap in target (insertion — consuming query[i-1])
             f[idx(i, j)] = (h[idx(i - 1, j)] + gap_open).max(f[idx(i - 1, j)] + gap_extend);
 
             // H: match/mismatch
@@ -128,7 +128,7 @@ pub fn needleman_wunsch(
                 // Gap in query — consume target[j-1]
                 aligned_query.push(b'-');
                 aligned_target.push(target[j - 1]);
-                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
 
                 // Decide whether to stay in E or return to H
                 if e[idx(i, j)] == h[idx(i, j - 1)] + gap_open {
@@ -141,7 +141,7 @@ pub fn needleman_wunsch(
                 // Gap in target — consume query[i-1]
                 aligned_query.push(query[i - 1]);
                 aligned_target.push(b'-');
-                push_cigar(&mut cigar_ops, CigarOp::Deletion(1));
+                push_cigar(&mut cigar_ops, CigarOp::Insertion(1));
 
                 // Decide whether to stay in F or return to H
                 if f[idx(i, j)] == h[idx(i - 1, j)] + gap_open {
@@ -227,7 +227,7 @@ mod tests {
 
     #[test]
     fn gap_insertion() {
-        // ACGT vs ACT — should introduce one deletion in query (or insertion in target)
+        // ACGT vs ACT — the G only in the query is an insertion
         let result = needleman_wunsch(b"ACGT", b"ACT", &dna_scheme()).unwrap();
         assert!(result.gaps() > 0, "expected at least one gap");
         assert_eq!(result.query_start, 0);

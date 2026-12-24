@@ -17,7 +17,7 @@ use cyanea_core::{CyaneaError, Result};
 
 use crate::minimizers::{find_seed_matches, minimizers};
 use crate::scoring::ScoringScheme;
-use crate::simd::banded_sw;
+use crate::simd::{banded_nw, banded_sw};
 use crate::types::{AlignmentResult, CigarOp};
 
 /// A seed (anchor) between query and target sequences.
@@ -214,8 +214,8 @@ pub fn seed_extend_align(
     //   - Middle: regions between consecutive seeds
     //   - Suffix: region after the last seed
     //
-    // For each region we run banded_sw on the corresponding query/target slices,
-    // then concatenate the CIGAR strings.  Each seed itself contributes k
+    // The prefix and suffix use banded_sw, the middle regions banded_nw, on the
+    // corresponding query/target slices. Then we concatenate the CIGAR strings.  Each seed itself contributes k
     // matched bases (they share the same k-mer).
 
     let mut total_score: i32 = 0;
@@ -237,15 +237,23 @@ pub fn seed_extend_align(
     }
 
     // --- Process each seed and the inter-seed gap after it ---
+    // Seeds in a chain may overlap. `overlap(a, b)` is how much of `b` the
+    // alignment has already covered once `a` has been emitted.
+    let overlap = |a: &Seed, b: &Seed| {
+        (a.query_pos + k)
+            .saturating_sub(b.query_pos)
+            .max((a.target_pos + k).saturating_sub(b.target_pos))
+    };
     for (idx, seed) in chain.seeds.iter().enumerate() {
-        // Emit the k-mer match for this seed.
-        let q_end = (seed.query_pos + k).min(query.len());
-        let t_end = (seed.target_pos + k).min(target.len());
-        let match_len = (q_end - seed.query_pos).min(t_end - seed.target_pos);
+        // Emit the part of this seed's k-mer that is not covered yet.
+        let covered = match idx {
+            0 => 0,
+            _ => overlap(&chain.seeds[idx - 1], seed),
+        };
 
         // Score the k-mer region base by base.  Minimizer hashes can
         // collide, so we don't assume all bases match.
-        for i in 0..match_len {
+        for i in covered..k {
             let qb = query[seed.query_pos + i];
             let tb = target[seed.target_pos + i];
             total_score += scoring.score_pair(qb, tb);
@@ -263,37 +271,40 @@ pub fn seed_extend_align(
         if idx + 1 < chain.seeds.len() {
             let next = &chain.seeds[idx + 1];
             let q_gap_start = seed.query_pos + k;
-            let q_gap_end = next.query_pos;
+            let q_gap_end = next.query_pos + overlap(seed, next);
             let t_gap_start = seed.target_pos + k;
-            let t_gap_end = next.target_pos;
+            let t_gap_end = next.target_pos + overlap(seed, next);
 
             if q_gap_start < q_gap_end && t_gap_start < t_gap_end {
                 let q_slice = &query[q_gap_start..q_gap_end];
                 let t_slice = &target[t_gap_start..t_gap_end];
-                if let Ok(r) = banded_sw(q_slice, t_slice, scoring, bandwidth) {
+                // Both sides are anchored by seeds, so this has to be a global
+                // alignment: a local one would drop bases, and indels with them.
+                let band = bandwidth.max(q_slice.len().abs_diff(t_slice.len()));
+                if let Ok(r) = banded_nw(q_slice, t_slice, scoring, band) {
                     total_score += r.score;
                     append_alignment(&mut aligned_query, &mut aligned_target, &mut cigar, &r);
                 }
             } else if q_gap_start < q_gap_end {
-                // Query has extra bases, target doesn't — deletion.
-                let del_len = q_gap_end - q_gap_start;
-                push_cigar(&mut cigar, CigarOp::Deletion(del_len));
+                // Query has extra bases, target doesn't — insertion.
+                let ins_len = q_gap_end - q_gap_start;
+                push_cigar(&mut cigar, CigarOp::Insertion(ins_len));
                 for i in q_gap_start..q_gap_end {
                     aligned_query.push(query[i]);
                     aligned_target.push(b'-');
                 }
-                total_score += scoring.gap_open() + (del_len as i32 - 1) * scoring.gap_extend();
+                total_score += scoring.gap_open() + (ins_len as i32 - 1) * scoring.gap_extend();
             } else if t_gap_start < t_gap_end {
-                // Target has extra bases — insertion.
-                let ins_len = t_gap_end - t_gap_start;
-                push_cigar(&mut cigar, CigarOp::Insertion(ins_len));
+                // Target has extra bases — deletion.
+                let del_len = t_gap_end - t_gap_start;
+                push_cigar(&mut cigar, CigarOp::Deletion(del_len));
                 for i in t_gap_start..t_gap_end {
                     aligned_query.push(b'-');
                     aligned_target.push(target[i]);
                 }
-                total_score += scoring.gap_open() + (ins_len as i32 - 1) * scoring.gap_extend();
+                total_score += scoring.gap_open() + (del_len as i32 - 1) * scoring.gap_extend();
             }
-            // If both gap regions are empty or overlapping, skip (seeds are adjacent or overlapping).
+            // If both gap regions are empty, the seeds are adjacent or overlap.
         }
     }
 
@@ -486,6 +497,17 @@ mod tests {
         );
         // Check that the alignment covers the full length.
         assert_eq!(result.query_start, 0);
+    }
+
+    #[test]
+    fn overlapping_seeds_are_counted_once() {
+        // Close minimizers give overlapping seeds; each base must appear once.
+        let seq = b"ACGTTGCAAGCTTAGCCTAGGATCCATGCAAC";
+        let result = seed_extend_align(seq, seq, &dna_scheme(), 5, 3, 10).unwrap();
+        assert_eq!(result.cigar_string(), "32=");
+        assert_eq!(result.aligned_query, seq);
+        assert_eq!(result.aligned_target, seq);
+        assert_eq!(result.score, 32 * 2);
     }
 
     #[test]
