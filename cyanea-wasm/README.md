@@ -1,6 +1,6 @@
 # cyanea-wasm
 
-> WebAssembly bindings for browser-based bioinformatics. Published as `@cyanea/bio` on npm.
+> WebAssembly bindings for browser-based bioinformatics. The npm package is named `@cyanea/bio`; it is not published yet, so build it from source.
 
 ## What's Inside
 
@@ -15,28 +15,21 @@ JSON-based WASM API wrapping 10 domain modules:
 - **Phylogenetics** -- Newick/NEXUS trees, distances, UPGMA/NJ, Robinson-Foulds, simulation
 - **I/O** -- VCF/BED/GFF3/BLAST XML/bedGraph/GFA text parsing, NCBI/UniProt URL builders
 - **Omics** -- interval operations, variant annotation, CNV segmentation, methylation, spatial autocorrelation
-- **Core utilities** -- SHA-256 hashing, zstd compression/decompression
+- **Core utilities** -- SHA-256 hashing
 
 ## Quick Start
-
-```toml
-[dependencies]
-cyanea-wasm = { version = "0.1", features = ["wasm"] }
-```
 
 ### JavaScript usage
 
 ```javascript
-import { alignDna, describe, smilesProperties } from '@cyanea/bio';
+import init from '@cyanea/bio/pkg';
+import { Align, Chem, Stats } from '@cyanea/bio';
 
-const result = JSON.parse(alignDna('ACGTACGT', 'ACGTGCGT', 'local'));
-console.log(result.ok.score);
+await init();
 
-const stats = JSON.parse(describe('[1, 2, 3, 4, 5]'));
-console.log(stats.ok.mean);
-
-const props = JSON.parse(smilesProperties('c1ccccc1O'));
-console.log(props.ok.formula);
+console.log(Align.alignDna('ACGTACGT', 'ACGTGCGT', 'local').score);
+console.log(Stats.describe([1, 2, 3, 4, 5]).mean);
+console.log(Chem.properties('c1ccccc1O').formula);
 ```
 
 ### Building
@@ -45,18 +38,18 @@ console.log(props.ok.formula);
 # Check
 cargo check -p cyanea-wasm --features wasm
 
-# Build WASM package
-wasm-pack build cyanea-wasm --features wasm
-
-# Build TypeScript wrapper
-cd cyanea-wasm && npm run build:ts
+# Build the WASM package and the TypeScript wrapper, then test both
+cd cyanea-wasm
+npm install
+npm run build
+npm test
 ```
 
 ## Design
 
-- **JSON interface** -- all functions accept simple types (strings, numbers) and return JSON strings
+- **JSON interface** -- the raw functions accept simple types (strings, numbers) and return JSON strings
 - **Error envelope** -- success: `{"ok": value}`, failure: `{"error": "message"}`
-- **Stateless** -- all functions are pure, no global state or initialization
+- **Stateless** -- all functions are pure; in the browser, load the module once with `init()`
 - **wasm-bindgen** -- all public functions have `#[cfg_attr(feature = "wasm", wasm_bindgen)]`
 
 ## Feature Flags
@@ -64,6 +57,7 @@ cd cyanea-wasm && npm run build:ts
 | Flag | Default | Description |
 |------|---------|-------------|
 | `wasm` | No | Enables wasm-bindgen annotations |
+| `compress` | No | Adds the zstd functions. Native targets only |
 
 ## Modules
 
@@ -79,7 +73,7 @@ cd cyanea-wasm && npm run build:ts
 | `phylo` | Newick/NEXUS, distances, UPGMA/NJ, Robinson-Foulds, simulation |
 | `io` | VCF/BED/GFF3/BLAST XML/bedGraph/GFA text parsing, NCBI/UniProt URLs |
 | `omics` | Interval ops, variant annotation, CNV, methylation, spatial autocorrelation |
-| `core_utils` | SHA-256, zstd compression |
+| `core_utils` | SHA-256, zstd compression (`compress` feature, native only) |
 
 ## See Also
 

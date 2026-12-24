@@ -2,56 +2,53 @@
 
 ## Installation
 
+The package is not on npm yet. Build it from this repository:
+
 ```bash
-npm install @cyanea/bio
+cd cyanea-wasm
+npm install
+npm run build   # needs wasm-pack
 ```
 
 ## Quick Start
 
+Load the WASM module once. After that every function is synchronous.
+
 ```javascript
-import init, { gc_content_json, align_dna, describe } from '@cyanea/bio';
+import init from '@cyanea/bio/pkg';
+import { Seq, Align, Stats } from '@cyanea/bio';
 
 await init();
 
-// Sequence analysis
-const gc = JSON.parse(gc_content_json("ATCGATCG"));
-console.log(gc.ok); // 0.5
-
-// Alignment
-const result = JSON.parse(align_dna("ACGT", "ACGTT", "global"));
-console.log(result.ok.score);
-
-// Statistics
-const stats = JSON.parse(describe("[1.0, 2.0, 3.0, 4.0, 5.0]"));
-console.log(stats.ok.mean); // 3.0
+console.log(Seq.gcContent('ATCGATCG'));               // 50 (percent)
+console.log(Align.alignDna('ACGT', 'ACGTT', 'global').score);
+console.log(Stats.describe([1, 2, 3, 4, 5]).mean);    // 3
 ```
 
-## JSON Envelope
+## Return Values and Errors
 
-All functions return JSON strings with a consistent envelope:
-
-```javascript
-// Success
-{ "ok": <value> }
-
-// Error
-{ "error": "<message>" }
-```
-
-Always parse the result and check for the `ok` or `error` key:
+The functions of the wrapper return typed values. A failure throws a `CyaneaError`:
 
 ```javascript
-const result = JSON.parse(some_function(args));
-if (result.error) {
-  console.error(result.error);
-} else {
-  console.log(result.ok);
+import { Align, CyaneaError } from '@cyanea/bio';
+
+try {
+  Align.alignDna('ACGT', 'ACGT', 'diagonal');
+} catch (e) {
+  if (e instanceof CyaneaError) console.error(e.message);
 }
 ```
 
-## TypeScript Types
+The raw functions in `@cyanea/bio/pkg` return JSON strings instead: `{"ok": value}` on success and `{"error": "message"}` on failure. They also take 64-bit integers, such as seeds, as `BigInt`.
 
-Import from `@cyanea/bio/types` for type-safe JSON parsing:
+```javascript
+import { align_dna } from '@cyanea/bio/pkg';
+
+const result = JSON.parse(align_dna('ACGT', 'ACGTT', 'global'));
+console.log(result.ok.score);
+```
+
+## TypeScript Types
 
 ```typescript
 import type { AlignmentResult, DescriptiveStats, MolecularProperties } from '@cyanea/bio/types';
@@ -59,117 +56,118 @@ import type { AlignmentResult, DescriptiveStats, MolecularProperties } from '@cy
 
 ## Module Examples
 
+Functions whose parameter names end in `Json` take a JSON string.
+
 ### Sequence Analysis
 
 ```javascript
-import { parse_fasta, reverse_complement, translate, rna_fold_nussinov } from '@cyanea/bio';
+import { Seq } from '@cyanea/bio';
 
-const fasta = JSON.parse(parse_fasta(">seq1\nATCGATCG\n>seq2\nGGCCTTAA"));
-const rc = reverse_complement("ATCG"); // "CGAT"
-const protein = JSON.parse(translate("ATGAAAGGG"));
-const fold = JSON.parse(rna_fold_nussinov("GCGCAAUAGCGC"));
+const fasta = Seq.parseFasta('>seq1\nATCGATCG\n>seq2\nGGCCTTAA');
+const rc = Seq.reverseComplement('ATCG'); // "CGAT"
+const protein = Seq.translate('ATGAAAGGG');
+const fold = Seq.rnaFoldNussinov('GCGCAAUAGCGC');
 ```
 
 ### Alignment
 
-```javascript
-import { align_dna_custom, progressive_msa, parse_cigar } from '@cyanea/bio';
+The aligned sequences are byte arrays and the CIGAR is a list of operations. Convert them for display:
 
-const aln = JSON.parse(align_dna_custom("ACGTACGT", "ACGTGCGT", "local", 2, -1, -5, -2));
-const msa = JSON.parse(progressive_msa('["ACGT","ACGTT","ACGT"]', 1, -1, -2, -1));
-const cigar = JSON.parse(parse_cigar("4M1I3M"));
+```javascript
+import { Align } from '@cyanea/bio';
+
+const aln = Align.alignDnaCustom('ACGTACGT', 'ACGTGCGT', 'local', 2, -1, -5, -2);
+console.log(String.fromCharCode(...aln.aligned_query));
+
+const msa = Align.progressiveMsa(JSON.stringify(['ACGT', 'ACGTT', 'ACGT']), 1, -1, -2, -1);
+const ops = Align.parseCigar('4M1I3M');
 ```
 
 ### Statistics
 
 ```javascript
-import { describe, t_test_two_sample, kaplan_meier, fst_hudson } from '@cyanea/bio';
+import { Stats } from '@cyanea/bio';
 
-const stats = JSON.parse(describe("[1,2,3,4,5]"));
-const ttest = JSON.parse(t_test_two_sample("[1,2,3]", "[4,5,6]", false));
-const km = JSON.parse(kaplan_meier("[1,2,3,5,7]", "[1,1,0,1,0]"));
-const fst = JSON.parse(fst_hudson("[0,1,2,0,1]", "[2,2,1,2,1]"));
+const ttest = Stats.tTestTwoSample([1, 2, 3], [4, 5, 6], false);
+const km = Stats.kaplanMeier('[1,2,3,5,7]', '[true,true,false,true,false]');
+const drift = Stats.wrightFisher(100, 0.5, 50, 42);
 ```
 
 ### Machine Learning
 
 ```javascript
-import { pca, kmeans, random_forest_classify } from '@cyanea/bio';
+import { ML } from '@cyanea/bio';
 
-const pca_result = JSON.parse(pca("[1,2,3,4,5,6,7,8]", 4, 2));
-const clusters = JSON.parse(kmeans("[1,2,3,4,5,6,7,8]", 4, 2, 300));
+// Row-major data with 2 features
+const data = [0, 0, 0.1, 0.2, 5, 5, 5.1, 5.2];
+const pca = ML.pca(data, 2, 1);
+const clusters = ML.kmeans(data, 2, 2, 300, 42);
+const forest = ML.randomForestClassify(JSON.stringify(data), 2, '[0,0,1,1]', 10, 3, 42);
 ```
 
 ### Chemistry
 
 ```javascript
-import { smiles_properties, canonical, tanimoto, maccs_fingerprint } from '@cyanea/bio';
+import { Chem } from '@cyanea/bio';
 
-const props = JSON.parse(smiles_properties("c1ccccc1O"));
-const canon = JSON.parse(canonical("OC1=CC=CC=C1"));
-const sim = JSON.parse(tanimoto("c1ccccc1", "c1ccccc1O"));
-const maccs = JSON.parse(maccs_fingerprint("c1ccccc1O"));
+const props = Chem.properties('c1ccccc1O');
+const canonical = Chem.canonical('OC1=CC=CC=C1');
+const similarity = Chem.tanimoto('c1ccccc1', 'c1ccccc1O');
+const maccs = Chem.maccsFingerprint('c1ccccc1O');
 ```
 
 ### Structural Biology
 
 ```javascript
-import { pdb_info, pdb_secondary_structure, contact_map, ramachandran_analysis } from '@cyanea/bio';
+import { StructBio } from '@cyanea/bio';
 
-const info = JSON.parse(pdb_info(pdb_text));
-const ss = JSON.parse(pdb_secondary_structure(pdb_text));
-const contacts = JSON.parse(contact_map(pdb_text, 8.0, "ca"));
-const rama = JSON.parse(ramachandran_analysis(pdb_text));
+const info = StructBio.pdbInfo(pdbText);
+const ss = StructBio.secondaryStructure(pdbText);
+const contacts = StructBio.contactMap(pdbText, 8.0);
 ```
 
 ### Phylogenetics
 
 ```javascript
-import { newick_info, build_nj, simulate_coalescent } from '@cyanea/bio';
+import { Phylo } from '@cyanea/bio';
 
-const tree = JSON.parse(newick_info("((A:0.1,B:0.2):0.3,C:0.4);"));
-const nj = JSON.parse(build_nj('["A","B","C"]', '[[0,1,2],[1,0,1.5],[2,1.5,0]]'));
-const coal = JSON.parse(simulate_coalescent(10, 1000, 42));
+const tree = Phylo.newickInfo('((A:0.1,B:0.2):0.3,C:0.4);');
+const nj = Phylo.buildNj(['A', 'B', 'C'], [[0, 1, 2], [1, 0, 1.5], [2, 1.5, 0]]);
+const coalescent = Phylo.simulateCoalescent(10, 1000, 42);
 ```
 
 ### I/O
 
 ```javascript
-import { parse_vcf_text, parse_bed_text, parse_blast_xml } from '@cyanea/bio';
+import { IO } from '@cyanea/bio';
 
-const vcf = JSON.parse(parse_vcf_text(vcf_string));
-const bed = JSON.parse(parse_bed_text(bed_string));
-const blast = JSON.parse(parse_blast_xml(xml_string));
+const bed = IO.parseBed('chr1\t100\t200\n');
+const graph = IO.parseGfa('S\ts1\tACGT\n');
 ```
 
 ### Omics
 
 ```javascript
-import { merge_intervals, annotate_variant, morans_i } from '@cyanea/bio';
+import { Omics } from '@cyanea/bio';
 
-const merged = JSON.parse(merge_intervals('[{"chrom":"chr1","start":100,"end":200},{"chrom":"chr1","start":150,"end":300}]'));
-const vep = JSON.parse(annotate_variant(variant_json, transcripts_json));
-const moran = JSON.parse(morans_i(values_json, weights_json));
+const merged = Omics.mergeIntervals(JSON.stringify([
+  { chrom: 'chr1', start: 100, end: 200 },
+  { chrom: 'chr1', start: 150, end: 300 },
+]));
+
+// For each node, a list of [neighbor, weight] pairs
+const moran = Omics.moransI('[1,2,3]', '[[[1,1]],[[0,1],[2,1]],[[1,1]]]');
 ```
 
 ## Web Worker Usage
 
-For heavy computation (alignment of long sequences, large PCA), run in a Web Worker to avoid blocking the main thread:
+`CyaneaWorker` runs the same functions off the main thread and returns promises:
 
-```javascript
-// worker.js
-import init, { align_dna_custom } from '@cyanea/bio';
-await init();
-self.onmessage = (e) => {
-  const result = align_dna_custom(e.data.query, e.data.target, "local", 2, -1, -5, -2);
-  self.postMessage(JSON.parse(result));
-};
-```
+```typescript
+import { CyaneaWorker } from '@cyanea/bio/client';
 
-## Feature Flags
-
-Build with the `wasm` feature to enable wasm-bindgen annotations:
-
-```bash
-wasm-pack build cyanea-wasm --features wasm
+const worker = new CyaneaWorker();
+await worker.ready();
+const result = await worker.Align.alignDna('ACGTACGT', 'ACGTGCGT', 'local');
+worker.terminate();
 ```

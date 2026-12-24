@@ -337,11 +337,5 @@ export class CyaneaWorker {
   readonly Core = {
     sha256: (data: string) =>
       this.call<string>("Core.sha256", [data]),
-
-    zstdCompress: (data: string, level: number) =>
-      this.call<number[]>("Core.zstdCompress", [data, level]),
-
-    zstdDecompress: (data: number[]) =>
-      this.call<string>("Core.zstdDecompress", [data]),
   };
 }

@@ -1,8 +1,8 @@
 {
   "name": "@cyanea/bio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bioinformatics toolkit for the browser -- sequence analysis, alignment, statistics, chemistry, structural biology, and phylogenetics powered by Rust/WASM",
-  "license": "MIT OR Apache-2.0",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/cyanea-bio/labs",
@@ -50,15 +50,14 @@
   },
   "files": [
     "ts/",
-    "pkg/",
-    "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "pkg/"
   ],
   "sideEffects": false,
   "scripts": {
     "build:wasm": "wasm-pack build --target web --out-dir pkg --features wasm",
     "build:ts": "tsc --project tsconfig.json",
     "build": "npm run build:wasm && npm run build:ts",
+    "test": "node --test test/*.test.mjs",
     "clean": "rm -rf pkg/ ts/*.js ts/*.d.ts"
   },
   "devDependencies": {

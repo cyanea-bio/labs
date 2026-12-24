@@ -95,11 +95,13 @@ coords = cyanea.pca([[0,1,2],[1,0,3],[2,3,0]], n_components=2)
 
 ```typescript
 // Build the package from this repository first (see "WebAssembly" below).
-import { align, seq, stats } from "@cyanea/bio";
+import init from "@cyanea/bio/pkg";
+import { Align, Seq, Stats } from "@cyanea/bio";
 
-const result = align.smithWaterman("ACGTACGT", "CGTAC", 2, -1, -2);
-const gc = seq.gcContent("ATCGATCG");
-const desc = stats.describe([1, 2, 3, 4, 5]);
+await init();
+const result = Align.alignDnaCustom("ACGTACGT", "CGTAC", "local", 2, -1, -5, -2);
+const gc = Seq.gcContent("ATCGATCG"); // 50 (percent)
+const desc = Stats.describe([1, 2, 3, 4, 5]);
 ```
 
 ## Crates
@@ -186,7 +188,7 @@ All domain crates default to `std`. Opt into additional capabilities:
 
 ```bash
 cargo check -p cyanea-wasm --features wasm
-wasm-pack build cyanea-wasm --features wasm
+cd cyanea-wasm && npm install && npm run build   # needs wasm-pack
 ```
 
 This builds the `@cyanea/bio` package, which is not on npm yet. TypeScript types and a Web Worker API are included in `cyanea-wasm/ts/`.

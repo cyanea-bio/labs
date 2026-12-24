@@ -216,8 +216,10 @@ The package is named `@cyanea/bio` and is built from source; it is not on npm ye
 ### Build
 
 ```bash
-wasm-pack build cyanea-wasm --features wasm
-cd cyanea-wasm && npm run build:ts
+cd cyanea-wasm
+npm install
+npm run build   # needs wasm-pack
+npm test
 ```
 
 ### Modules
@@ -237,7 +239,7 @@ cd cyanea-wasm && npm run build:ts
 
 ### JSON Envelope
 
-All WASM functions return JSON strings with a consistent envelope:
+The raw WASM functions return JSON strings with a consistent envelope. The TypeScript wrapper unpacks it:
 
 ```json
 {"ok": <value>}
@@ -252,13 +254,14 @@ Helper functions in the Rust source:
 ### Usage
 
 ```javascript
-import { parseNewick, alignDna, describe } from '@cyanea/bio';
+import init from '@cyanea/bio/pkg';
+import { Phylo, Align, Stats } from '@cyanea/bio';
 
-const tree = parseNewick('((A:0.1,B:0.2):0.3,C:0.4);');
-console.log(JSON.parse(tree));  // { ok: { ... } }
+await init();
 
-const alignment = alignDna('ACGT', 'ACGTT', 'local');
-const stats = describe([1.0, 2.0, 3.0, 4.0]);
+const tree = Phylo.newickInfo('((A:0.1,B:0.2):0.3,C:0.4);');
+const alignment = Align.alignDna('ACGT', 'ACGTT', 'local');
+const stats = Stats.describe([1.0, 2.0, 3.0, 4.0]);
 ```
 
 ### TypeScript Types
@@ -331,10 +334,12 @@ except IOError as e:
 
 ### WASM error handling
 
-Always check the returned JSON envelope:
+The TypeScript wrapper throws a `CyaneaError`. The raw functions return the envelope, so check it:
 
 ```javascript
-const result = JSON.parse(alignDna('ACGT', '', 'global'));
+import { align_dna } from '@cyanea/bio/pkg';
+
+const result = JSON.parse(align_dna('ACGT', 'ACGT', 'diagonal'));
 if (result.error) {
     console.error(result.error);
 } else {

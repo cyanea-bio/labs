@@ -142,3 +142,24 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --workspace --no-deps
+
+  wasm-package:
+    name: WASM package (@cyanea/bio)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cyanea-wasm
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install
+      # The wrapper is typed against the generated bindings, so it only
+      # compiles and runs when both sides agree.
+      - run: npx --yes wasm-pack@0.15.2 build --dev --target web --out-dir pkg --features wasm
+      - run: npm run build:ts
+      - run: npm test
