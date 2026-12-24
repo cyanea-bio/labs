@@ -10,6 +10,10 @@ rust-version.workspace = true
 keywords = ["bioinformatics", "genomics", "variants", "intervals", "omics"]
 categories = ["science"]
 
+[package.metadata.docs.rs]
+# h5ad needs the HDF5 C library, which docs.rs does not have.
+features = ["single-cell", "zarr"]
+
 [features]
 default = ["std"]
 std = []

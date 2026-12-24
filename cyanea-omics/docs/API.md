@@ -828,7 +828,7 @@ Guide RNA on-target scoring (Rule Set 2), CFD off-target scoring, off-target sit
 
 ## Tests
 
-556 unit tests + 2 doc tests.
+603 unit tests + 2 doc tests with all features.
 
 ## Source Files
 

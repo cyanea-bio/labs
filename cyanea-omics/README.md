@@ -2,7 +2,7 @@
 
 > Data structures for genomics, transcriptomics, variant analysis, single-cell biology, and spatial transcriptomics.
 
-434 unit tests + 2 doc tests.
+603 unit tests + 2 doc tests with all features.
 
 ## What's Inside
 

@@ -103,11 +103,6 @@ impl Xorshift64 {
         x
     }
 
-    #[allow(dead_code)]
-    fn next_f64(&mut self) -> f64 {
-        (self.next_u64() >> 11) as f64 / ((1u64 << 53) as f64)
-    }
-
     fn shuffle<T>(&mut self, slice: &mut [T]) {
         let n = slice.len();
         for i in (1..n).rev() {

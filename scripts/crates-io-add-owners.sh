@@ -42,11 +42,6 @@ PUBLISHED=(
   cyanea-phylo
   cyanea-omics
   cyanea-io
-)
-
-# Publishable but not yet on crates.io — add the team to these *after* their
-# first publish (see docs/PUBLISHING.md).
-UNPUBLISHED=(
   cyanea-meta
   cyanea-epi
   cyanea-proteomics
@@ -62,10 +57,4 @@ for crate in "${PUBLISHED[@]}"; do
     echo "==> ${crate}"
     cargo owner --add "${OWNER}" "${crate}"
   fi
-done
-
-echo
-echo "Once these are published on crates.io, add the team to them too:"
-for crate in "${UNPUBLISHED[@]}"; do
-  echo "  cargo owner --add ${OWNER} ${crate}"
 done

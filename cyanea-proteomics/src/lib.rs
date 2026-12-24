@@ -22,19 +22,23 @@
 //!
 //! # Example: Database Search Pipeline
 //!
-//! ```ignore
+//! ```
 //! use cyanea_proteomics::mgf::parse_mgf;
 //! use cyanea_proteomics::peptide::{digest, DigestConfig};
 //! use cyanea_proteomics::search::{search_all, generate_decoys, SearchConfig};
 //! use cyanea_proteomics::fdr::filter_fdr;
-//! use cyanea_proteomics::protein::infer_proteins;
+//!
+//! // y ions of PEPTIDEK
+//! let mgf_text = "BEGIN IONS\nTITLE=scan1\nPEPMASS=464.735\nCHARGE=2+\n\
+//!                 147.113 50.0\n276.155 80.0\n391.182 60.0\n\
+//!                 504.266 100.0\n605.314 90.0\nEND IONS\n";
 //!
 //! // Parse spectra
 //! let spectra = parse_mgf(mgf_text).unwrap();
 //!
 //! // Digest protein database
 //! let config = DigestConfig::default();
-//! let peptides = digest(b"MAAAKPEPTIDEKSEQUENCER", &config).unwrap();
+//! let peptides = digest(b"PEPTIDEKSEQENCER", &config).unwrap();
 //!
 //! // Search
 //! let search_config = SearchConfig::default();
@@ -46,6 +50,7 @@
 //!
 //! // FDR filtering at 1%
 //! let filtered = filter_fdr(&target_psms, &decoy_psms, 0.01).unwrap();
+//! assert_eq!(filtered[0].peptide_sequence, "PEPTIDEK");
 //! ```
 
 pub mod error;

@@ -2,7 +2,7 @@
 
 > Statistical methods for life sciences: descriptive statistics, hypothesis testing, distributions, and domain-specific analysis.
 
-384 unit tests + 12 doc tests.
+385 unit tests + 12 doc tests.
 
 ## What's Inside
 

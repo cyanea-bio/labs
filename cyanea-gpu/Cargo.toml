@@ -1,6 +1,6 @@
 [package]
 name = "cyanea-gpu"
-description = "GPU compute abstraction (CUDA/Metal) for the Cyanea bioinformatics ecosystem"
+description = "GPU compute abstraction (CUDA/Metal/WebGPU) for the Cyanea bioinformatics ecosystem"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

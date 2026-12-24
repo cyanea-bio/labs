@@ -63,24 +63,6 @@ pub fn find_sssr(mol: &Molecule) -> Vec<Vec<usize>> {
     rings
 }
 
-/// Check if a specific atom is in any ring.
-#[allow(dead_code)]
-pub fn is_in_ring(mol: &Molecule, atom_idx: usize) -> bool {
-    let ring_atoms = find_ring_atoms(mol);
-    atom_idx < ring_atoms.len() && ring_atoms[atom_idx]
-}
-
-/// Check if a specific bond is in any ring.
-#[allow(dead_code)]
-pub fn bond_in_ring(mol: &Molecule, bond_idx: usize) -> bool {
-    if bond_idx >= mol.bonds.len() {
-        return false;
-    }
-    let ring_atoms = find_ring_atoms(mol);
-    let bond = &mol.bonds[bond_idx];
-    ring_atoms[bond.atom1] && ring_atoms[bond.atom2]
-}
-
 /// Count connected components.
 fn count_components(mol: &Molecule) -> usize {
     let n = mol.atom_count();
@@ -241,6 +223,6 @@ mod tests {
         let mol = parse_smiles("CCCC").unwrap();
         let rings = find_sssr(&mol);
         assert_eq!(rings.len(), 0);
-        assert!(!is_in_ring(&mol, 0));
+        assert!(!find_ring_atoms(&mol)[0]);
     }
 }

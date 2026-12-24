@@ -10,6 +10,9 @@ rust-version.workspace = true
 keywords = ["bioinformatics", "vcf", "sam", "bam", "gff"]
 categories = ["science", "parser-implementations"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 default = ["csv"]
 csv = ["dep:csv", "dep:serde", "dep:serde_json"]
