@@ -8,9 +8,8 @@ This document covers how ownership and publishing are set up for the org.
 
 | Group | Crates | Registry |
 |-------|--------|----------|
-| Published | `cyanea-core`, `cyanea-seq`, `cyanea-io`, `cyanea-align`, `cyanea-omics`, `cyanea-stats`, `cyanea-ml`, `cyanea-chem`, `cyanea-struct`, `cyanea-phylo`, `cyanea-gpu` | crates.io |
-| Publishable, not yet published | `cyanea-meta`, `cyanea-epi`, `cyanea-proteomics`, `cyanea-network`, `cyanea-datasets` | crates.io |
-| Bindings (`publish = false`) | `cyanea-py` → PyPI, `cyanea-wasm` → npm (`@cyanea/bio`) | not crates.io |
+| Published | `cyanea-core`, `cyanea-seq`, `cyanea-io`, `cyanea-align`, `cyanea-omics`, `cyanea-stats`, `cyanea-ml`, `cyanea-chem`, `cyanea-struct`, `cyanea-phylo`, `cyanea-gpu`, `cyanea-meta`, `cyanea-epi`, `cyanea-proteomics`, `cyanea-network`, `cyanea-datasets` | crates.io |
+| Bindings (`publish = false`) | `cyanea-py` (for PyPI), `cyanea-wasm` (for npm, `@cyanea/bio`) | not published yet |
 | Not published | `benchmarks` (`publish = false`) | — |
 
 ## 1. Team ownership (the "org" mechanism)

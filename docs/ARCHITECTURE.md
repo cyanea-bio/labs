@@ -319,5 +319,5 @@ Test data is always inline (strings, vecs) -- no external fixture files. Tests n
 | **cyanea-network** | Network/pathway biology | Graph types (directed/undirected/weighted), centrality (degree, betweenness, closeness, PageRank), community detection (Louvain, label propagation), PPI analysis, GRN inference (correlation, mutual information, CLR), pathway topology scoring, crosstalk analysis, GMT/GraphML/SIF/GEXF I/O |
 | **cyanea-datasets** | Sample datasets & protocols | Bundled in-memory sample data for all domains (genomics, alignment, epigenomics, single-cell, chemistry, phylogenetics, metagenomics, structural biology) plus 16 structured protocol templates (10 wet lab + 6 dry lab) with types `Protocol`, `ProtocolCategory`, `Difficulty`, `ProtocolStep`, queryable via `all_protocols()`, `wet_lab_protocols()`, `dry_lab_protocols()`, each rendering to markdown |
 | **cyanea-gpu** | GPU compute | Backend trait (CPU/CUDA/Metal/WebGPU), pairwise distances, k-mer counting, SW, MinHash |
-| **cyanea-wasm** | WASM bindings | JSON API for 10 domain modules, `@cyanea/bio` npm package |
-| **cyanea-py** | Python bindings | PyO3 classes for 11 submodules, NumPy interop, `pip install cyanea` |
+| **cyanea-wasm** | WASM bindings | JSON API for 10 domain modules, `@cyanea/bio` package (not on npm yet) |
+| **cyanea-py** | Python bindings | PyO3 classes for 11 submodules, NumPy interop, built with maturin (not on PyPI yet) |

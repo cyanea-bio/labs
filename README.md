@@ -1,13 +1,11 @@
 <p align="center">
-  <a href="https://cyanea.bio">
+  <a href="https://cyanea.bio/labs">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cyanea-bio/.github/main/brand/lockup-colour-dark.svg">
-      <img alt="Cyanea" src="https://raw.githubusercontent.com/cyanea-bio/.github/main/brand/lockup-colour.svg" height="52">
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+      <img alt="Cyanea Labs: Rust libraries for biology, from sequences to structures, in 18 crates" src=".github/assets/banner-light.png" width="100%">
     </picture>
   </a>
 </p>
-
-<h3 align="center">Cyanea Labs</h3>
 
 <p align="center">The open-source Rust libraries under Cyanea: sequences, alignment, omics, statistics and more, for native code, WebAssembly and Python.</p>
 
@@ -30,8 +28,7 @@
   <a href="docs/BUILDING.md">Build guide</a> &middot;
   <a href="docs/BINDINGS.md">Bindings</a> &middot;
   <a href="docs/GUIDE.md">Usage guide</a> &middot;
-  <a href="https://github.com/cyanea-bio/labs/issues">Issues</a> &middot;
-  <a href="https://github.com/cyanea-bio/labs/discussions">Discussions</a>
+  <a href="https://github.com/cyanea-bio/labs/issues">Issues</a>
 </p>
 
 ---
@@ -97,6 +94,7 @@ coords = cyanea.pca([[0,1,2],[1,0,3],[2,3,0]], n_components=2)
 ### From JavaScript / TypeScript
 
 ```typescript
+// Build the package from this repository first (see "WebAssembly" below).
 import { align, seq, stats } from "@cyanea/bio";
 
 const result = align.smithWaterman("ACGTACGT", "CGTAC", 2, -1, -2);
@@ -148,7 +146,7 @@ cyanea-core (foundation)
 ├── cyanea-network      Network/pathway biology
 ├── cyanea-gpu          GPU compute backends
 ├── cyanea-datasets     Bundled sample datasets
-├── cyanea-wasm         → WebAssembly (@cyanea/bio on npm)
+├── cyanea-wasm         → WebAssembly (package @cyanea/bio)
 └── cyanea-py           → Python (PyO3 + maturin)
 ```
 
@@ -191,7 +189,7 @@ cargo check -p cyanea-wasm --features wasm
 wasm-pack build cyanea-wasm --features wasm
 ```
 
-Published as `@cyanea/bio` on npm. TypeScript types and a Web Worker API are included in `cyanea-wasm/ts/`.
+This builds the `@cyanea/bio` package, which is not on npm yet. TypeScript types and a Web Worker API are included in `cyanea-wasm/ts/`.
 
 ### Python
 
