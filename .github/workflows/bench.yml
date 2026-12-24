@@ -23,14 +23,18 @@ jobs:
   benchmark:
     name: Performance benchmarks
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # With pipefail, so a failing `cargo bench` is not hidden by `tee`.
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust (the version in rust-toolchain.toml)
+        run: rustup toolchain install
 
       - name: Cache cargo
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -39,21 +43,29 @@ jobs:
           key: bench-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: bench-${{ runner.os }}-
 
+      # `--bench '*'` selects only the Criterion targets. Without it cargo also
+      # runs the libtest harness of each crate, which rejects `--output-format`.
+      # The shorter timings keep the two runs (PR and main) to a few minutes.
       - name: Run benchmarks (PR)
         run: |
-          cargo bench --workspace --exclude cyanea-py -- --output-format bencher | tee pr-bench.txt
+          cargo bench --workspace --exclude cyanea-py --bench '*' -- \
+            --output-format bencher --warm-up-time 1 --measurement-time 2 | tee pr-bench.txt
 
       - name: Checkout main for baseline
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           clean: false
 
+      # Main can hold a broken benchmark that the PR repairs, so a failure here does
+      # not fail the job. A benchmark without a baseline gets no row in the table.
       - name: Run benchmarks (baseline)
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: |
-          cargo bench --workspace --exclude cyanea-py -- --output-format bencher | tee main-bench.txt
+          cargo bench --workspace --exclude cyanea-py --no-fail-fast --bench '*' -- \
+            --output-format bencher --warm-up-time 1 --measurement-time 2 | tee main-bench.txt
 
       - name: Compare benchmarks
         if: github.event_name == 'pull_request'
@@ -94,6 +106,6 @@ jobs:
         if: github.event_name == 'pull_request'
         # A failed cosmetic comment (e.g. fork PRs) must not fail the job.
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           path: bench-comment.md

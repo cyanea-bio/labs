@@ -8,7 +8,7 @@ The Python package exposes 11 submodules. Install with maturin:
 
 ```bash
 cd cyanea-py
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+maturin develop --release
 ```
 
 The [API reference](../cyanea-py/docs/API.md) lists every class and function. The [usage guide](../cyanea-py/docs/GUIDE.md) has longer examples.
@@ -303,7 +303,7 @@ if (result.error) {
 With the `numpy` feature, some ML functions have a variant that returns a 2-D NumPy array:
 
 ```bash
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
+maturin develop --release --features numpy
 ```
 
 ```python

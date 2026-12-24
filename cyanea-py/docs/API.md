@@ -431,6 +431,6 @@ A class without a constructor in this list is only returned by functions.
 
 ## Dependencies
 
-- `pyo3` 0.23 (extension-module)
-- `numpy` 0.23 (optional, feature-gated)
+- `pyo3` 0.30 (extension-module)
+- `numpy` 0.30 (optional, feature-gated)
 - All domain crates: core, seq, io, align, stats, ml, chem, struct, phylo, omics

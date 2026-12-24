@@ -6,7 +6,7 @@
 //!
 //! This module reuses [`Variant`] and [`VcfStats`] from the VCF module.
 
-use std::io::{self, Read};
+use std::io;
 use std::path::Path;
 
 use cyanea_core::{CyaneaError, Result};

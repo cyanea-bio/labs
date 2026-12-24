@@ -15,7 +15,9 @@ pub use common::GpuAlignConfig;
 
 use crate::scoring::ScoringScheme;
 use crate::types::{AlignmentMode, AlignmentResult};
-use cyanea_core::{CyaneaError, Result};
+#[cfg(not(all(feature = "metal", feature = "cuda")))]
+use cyanea_core::CyaneaError;
+use cyanea_core::Result;
 
 /// Available GPU backend for alignment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

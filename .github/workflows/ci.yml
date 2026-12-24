@@ -9,9 +9,6 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -Dwarnings
-  # cyanea-py (PyO3) builds against the abi3 stable ABI; allow a host Python
-  # newer than PyO3's max supported version (e.g. macOS runners ship 3.14).
-  PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
 
 jobs:
   check:
@@ -22,11 +19,32 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         toolchain: [stable, nightly]
+    env:
+      # rust-toolchain.toml wins over the default toolchain, so the nightly job
+      # has to override it or it silently checks the pinned version again.
+      RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.toolchain }}
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace
+      - name: Metal backends
+        if: runner.os == 'macOS'
+        run: |
+          cargo check -p cyanea-gpu --features metal
+          cargo check -p cyanea-align --features metal
+
+  msrv:
+    name: Minimum Rust version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # `rust-version` in Cargo.toml is what the crates promise on crates.io.
+      - name: Install the minimum supported Rust
+        run: |
+          version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$version" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace
 
@@ -34,8 +52,8 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --exclude cyanea-py
 
@@ -56,30 +74,37 @@ jobs:
           - cyanea-struct
           - cyanea-phylo
           - cyanea-gpu
+          - cyanea-io
+          - cyanea-meta
+          - cyanea-epi
+          - cyanea-proteomics
+          - cyanea-network
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - name: Install system libraries (HDF5 for cyanea-omics h5ad feature)
         run: sudo apt-get update && sudo apt-get install -y libhdf5-dev
       - name: No default features
         run: cargo check -p ${{ matrix.crate }} --no-default-features
       - name: All features
-        # cyanea-gpu / cyanea-align expose GPU backends (metal = Apple-only
-        # frameworks, cuda = needs a CUDA toolkit) via --all-features that
-        # cannot build on a generic Linux runner. Their minimal build is still
-        # covered by the --no-default-features step above.
+        # cyanea-gpu and cyanea-align have a Metal backend that only builds on
+        # macOS, so --all-features cannot be used for them here.
         if: matrix.crate != 'cyanea-gpu' && matrix.crate != 'cyanea-align'
         run: cargo check -p ${{ matrix.crate }} --all-features
+      - name: All features except Metal (cyanea-gpu)
+        if: matrix.crate == 'cyanea-gpu'
+        run: cargo check -p cyanea-gpu --features cuda,wgpu,parallel,serde
+      - name: All features except Metal (cyanea-align)
+        if: matrix.crate == 'cyanea-align'
+        run: cargo check -p cyanea-align --features cuda,wfa,parallel,serde
 
   wasm:
     name: WASM
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo check -p cyanea-wasm --target wasm32-unknown-unknown --features wasm
 
@@ -87,34 +112,30 @@ jobs:
     name: no_std (bare metal)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       # cyanea-struct is #![no_std]. Building it for a target that has no std
       # at all catches any dependency that pulls std back in (#20).
-      # rust-toolchain.toml pins the toolchain, so add the target to that one.
       - run: rustup target add thumbv7em-none-eabihf
       - run: cargo build -p cyanea-core -p cyanea-struct --no-default-features --target thumbv7em-none-eabihf
 
   python:
     name: Python bindings
     runs-on: ubuntu-latest
-    env:
-      PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo check -p cyanea-py
+      - run: cargo check -p cyanea-py --features numpy
 
   clippy:
     name: Clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       # Gates CI, including test and bench code (--all-targets). The
       # workspace-wide allow-list (needless_range_loop, too_many_arguments,
@@ -126,10 +147,8 @@ jobs:
     name: Format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - run: cargo fmt --all -- --check
 
   doc:
@@ -138,8 +157,8 @@ jobs:
     env:
       RUSTDOCFLAGS: -Dwarnings
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install # the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --workspace --no-deps
 

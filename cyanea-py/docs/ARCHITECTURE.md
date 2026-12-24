@@ -59,16 +59,14 @@ Frozen classes are safe to share across threads and can be used as dict keys.
 
 Behind the `numpy` feature flag, ML functions have `_np` variants that return `numpy::PyArray`:
 
-- Uses the `numpy` crate (0.23) for zero-copy array creation
+- Uses the `numpy` crate (0.30) for zero-copy array creation
 - `PyArray::from_vec(py, data)` for 1D arrays
 - `PyArray::from_vec2(py, &data)` for 2D arrays
 - No copies when returning owned Vec data
 
-## ABI Compatibility
+## Python versions
 
-PyO3 0.23 supports Python up to 3.13. For Python 3.14+:
-- Set `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` environment variable
-- Uses stable ABI (abi3) for forward compatibility
+PyO3 0.30 supports CPython 3.9 to 3.15. The extension does not use the stable ABI (abi3), so each Python version needs its own build.
 
 ## GIL Management
 

@@ -25,7 +25,7 @@ Python classes and functions wrapping 11 submodules across all domain crates:
 ```bash
 pip install maturin
 cd cyanea-py
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+maturin develop --release
 ```
 
 ### Usage

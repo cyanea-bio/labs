@@ -4,11 +4,11 @@ Rust bioinformatics ecosystem — 18 crates, 3,700+ tests, targeting native, WAS
 
 ## Workspace
 
-Cargo workspace at `Cargo.toml`. Rust 1.93+, edition 2021, Apache-2.0.
+Cargo workspace at `Cargo.toml`. Rust 1.100.1 (pinned in `rust-toolchain.toml`), minimum supported 1.93, edition 2021, Apache-2.0.
 
 ```
 cargo check --workspace                    # Check all crates
-cargo test --workspace --exclude cyanea-py # Test all (py needs PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1)
+cargo test --workspace --exclude cyanea-py # Test all (py links against Python, check it separately)
 cargo test -p cyanea-align                 # Test one crate
 cargo check -p cyanea-wasm --features wasm # Check with wasm-bindgen
 ```
@@ -121,11 +121,11 @@ Package `@cyanea/bio`, not on npm yet (TypeScript types in `ts/types.ts`, wrappe
 
 ### Python
 ```bash
-# Needs Python 3.13 or 3.14 with compat flag
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py
+# Needs Python 3.9 to 3.15
+cargo check -p cyanea-py
 # With NumPy interop:
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py --features numpy
-# Full build: cd cyanea-py && PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+cargo check -p cyanea-py --features numpy
+# Full build: cd cyanea-py && maturin develop --release
 ```
 Python bindings include: seq, align, stats, ml (pca/tsne/umap/kmeans/pairwise_distances + NumPy variants), chem, struct_bio, phylo, io (csv/vcf/bed/gff/sam/bam/pileup), omics (genome arithmetic, liftover), sc (single-cell: normalize, HVG, neighbors, Leiden/Louvain, diffusion map, DPT, PAGA, markers, Harmony/ComBat/MNN).
 

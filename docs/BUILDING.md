@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Rust 1.93+** (edition 2021)
+- **Rust 1.93 or newer** (edition 2021). `rust-toolchain.toml` pins 1.100.1, which rustup installs on first use
 - Cargo workspace at the repository root
 
 Optional system dependencies for specific features:
@@ -14,7 +14,7 @@ Optional system dependencies for specific features:
 | `metal` | macOS with Xcode Command Line Tools |
 | `wgpu` | Vulkan, Metal, or DX12 runtime |
 | WASM | `wasm-pack` (`cargo install wasm-pack`) |
-| Python | Python 3.13+, `maturin` (`pip install maturin`) |
+| Python | Python 3.9 to 3.15, `maturin` (`pip install maturin`) |
 | NIF | Erlang/OTP + Elixir + Rustler |
 
 ## Native Rust
@@ -115,22 +115,22 @@ The `cyanea-py` crate provides Python bindings for 11 submodules via PyO3.
 ### Check
 
 ```bash
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py
+cargo check -p cyanea-py
 ```
 
 ### Build and install
 
 ```bash
 cd cyanea-py
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release
+maturin develop --release
 ```
 
 ### With NumPy interop
 
 ```bash
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py --features numpy
+cargo check -p cyanea-py --features numpy
 cd cyanea-py
-PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --features numpy
+maturin develop --release --features numpy
 ```
 
 ### Usage in Python
@@ -148,9 +148,9 @@ summary = stats.describe([1.0, 2.0, 3.0, 4.0])
 print(summary.mean, summary.median)
 ```
 
-### Python ABI compatibility
+### Python versions
 
-PyO3 0.23 officially supports up to Python 3.13. For Python 3.14+, the `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` environment variable is required.
+PyO3 0.30 supports CPython 3.9 to 3.15. The extension is built for the Python it finds, not for the stable ABI (abi3), so build it once per Python version.
 
 ## GPU -- CUDA
 
@@ -280,8 +280,8 @@ Common `--features` flags for specific use cases:
 | ML + BLAS PCA | `cargo test -p cyanea-ml --features blas` |
 | Parallel everything | `cargo test -p cyanea-align --features parallel` |
 | WASM build | `cargo check -p cyanea-wasm --features wasm` |
-| Python build | `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py` |
-| Python + NumPy | `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check -p cyanea-py --features numpy` |
+| Python build | `cargo check -p cyanea-py` |
+| Python + NumPy | `cargo check -p cyanea-py --features numpy` |
 | All GPU backends | `cargo test -p cyanea-gpu --features cuda,metal,wgpu` |
 | Seq + MinHash | `cargo test -p cyanea-seq --features minhash` |
 
@@ -304,18 +304,16 @@ export HDF5_DIR="$(brew --prefix hdf5)"
 sudo apt install libhdf5-dev
 ```
 
-Note: `hdf5-sys` 0.8 does not support HDF5 2.0.
-
-### Python ABI mismatch
+### Python version mismatch
 
 ```
-error: the configured Python interpreter version (3.14) is newer than the maximum supported
+error: the configured Python interpreter version is newer than PyO3's maximum supported version
 ```
 
-Set the compatibility flag:
+Point PyO3 at a supported Python:
 
 ```bash
-export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+export PYO3_PYTHON=python3.13
 ```
 
 ### CUDA not found
