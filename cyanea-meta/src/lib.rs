@@ -20,7 +20,7 @@
 //!
 //! # Example: Classification and Profiling
 //!
-//! ```ignore
+//! ```
 //! use cyanea_meta::taxonomy::{TaxonomyDB, TaxonRank};
 //! use cyanea_meta::profile::profile_from_classifications;
 //!
@@ -44,7 +44,7 @@
 //!
 //! # Example: Diversity Analysis
 //!
-//! ```ignore
+//! ```
 //! use cyanea_meta::diversity::{alpha_diversity, rarefaction_curve};
 //!
 //! let counts = vec![100, 50, 25, 10];
