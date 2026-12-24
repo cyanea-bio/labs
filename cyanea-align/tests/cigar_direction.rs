@@ -5,8 +5,8 @@
 use cyanea_align::cigar::{alignment_to_cigar, cigar_string, query_consumed, reference_consumed};
 use cyanea_align::simd::{banded_nw, banded_semi_global, banded_sw};
 use cyanea_align::{
-    needleman_wunsch, semi_global, smith_waterman, wfa_align, AlignmentResult, ScoringMatrix,
-    ScoringScheme,
+    needleman_wunsch, seed_extend_align, semi_global, smith_waterman, wfa_align, AlignmentResult,
+    ScoringMatrix, ScoringScheme,
 };
 
 /// Two flanks long enough that opening a gap beats ending the alignment.
@@ -30,6 +30,9 @@ const ALIGNERS: &[(&str, Aligner)] = &[
         banded_semi_global(q, t, s, 10)
     }),
     ("wfa_align", wfa_align),
+    ("seed_extend_align", |q, t, s| {
+        seed_extend_align(q, t, s, 5, 3, 10)
+    }),
 ];
 
 fn check(name: &str, query: &[u8], target: &[u8], result: &AlignmentResult, gap: char) {
