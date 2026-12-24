@@ -311,7 +311,7 @@ Resampling and simulation-based null model generators.
 
 ## Tests
 
-384 unit + 12 doc tests across 21 source files.
+385 unit + 12 doc tests across 21 source files.
 
 ## Source Files
 

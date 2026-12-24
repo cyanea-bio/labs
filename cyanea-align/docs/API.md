@@ -275,7 +275,7 @@ Full SAM CIGAR alphabet (9 ops: M, I, D, N, S, H, P, =, X) with parsing, validat
 
 ## Tests
 
-321 unit + 8 doc tests across 20+ source files.
+322 unit + 2 integration + 8 doc tests across 20+ source files.
 
 ## Source Files
 

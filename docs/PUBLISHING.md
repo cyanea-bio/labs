@@ -48,30 +48,13 @@ One-time crates.io setup, **per publishable crate**
 Also create a GitHub Environment named `crates-io` (repo → Settings →
 Environments) — optionally with required reviewers to gate publishing.
 
-## 3. First-time catch-up (the 5 unpublished crates)
-
-`cargo publish --workspace` refuses to re-publish an existing version, so it
-cannot publish the 5 missing crates while the other 11 are already at `0.1.0`.
-Two options:
-
-- **Publish them at `0.1.0` now** (manual, one-time): they only depend on
-  already-published crates, so any order works:
-  ```bash
-  cargo publish -p cyanea-meta -p cyanea-epi -p cyanea-proteomics \
-                -p cyanea-network -p cyanea-datasets
-  ```
-- **Or** just cut the next release (below) — every publishable crate, including
-  these 5, publishes at the new version.
-
-Afterwards, add the team owner to them (see the tail of the owner script).
-
-## 4. Cutting a release
+## 3. Cutting a release
 
 ```bash
-# 1. Bump `version` under [workspace.package] in Cargo.toml (e.g. 0.1.0 -> 0.1.1)
+# 1. Bump `version` under [workspace.package] in Cargo.toml (e.g. 0.1.1 -> 0.1.2)
 # 2. Commit, then tag and push:
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.2
+git push origin v0.1.2
 ```
 
 The `release.yml` workflow then validates (version-matches-tag, tests, a

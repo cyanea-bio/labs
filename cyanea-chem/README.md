@@ -2,7 +2,7 @@
 
 > Chemistry and small molecule toolkit: molecular graphs, SMILES/SDF/SMARTS parsing, fingerprints, properties, descriptors, drug-likeness, scaffolds, 3D conformers, force fields, and chemical reactions.
 
-200 unit tests + 7 doc tests.
+223 unit tests + 7 doc tests.
 
 ## What's Inside
 

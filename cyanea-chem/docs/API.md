@@ -270,7 +270,7 @@ Metabolite identification, isotope pattern prediction, retention time prediction
 
 ## Tests
 
-216 unit tests + 7 doc tests across 23 source files.
+223 unit tests + 7 doc tests across 23 source files.
 
 ## Source Files
 
