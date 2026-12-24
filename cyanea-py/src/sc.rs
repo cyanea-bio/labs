@@ -38,6 +38,31 @@ fn build_adata(data: Vec<f64>, n_features: usize) -> PyResult<AnnData> {
     AnnData::new(MatrixData::Dense(rows), obs_names, var_names).into_pyresult()
 }
 
+/// Like [`build_adata`], and also stores the rows as the embedding `X_pca`.
+///
+/// The neighbor, trajectory and integration methods read the embedding, not the
+/// expression matrix. The caller passes the space to work in, usually PCA
+/// coordinates.
+fn build_adata_with_embedding(data: Vec<f64>, n_features: usize) -> PyResult<AnnData> {
+    let rows = data.chunks(n_features.max(1)).map(|c| c.to_vec()).collect();
+    let mut adata = build_adata(data, n_features)?;
+    adata.add_obsm("X_pca", rows).into_pyresult()?;
+    Ok(adata)
+}
+
+/// Read a corrected embedding back as a flat row-major list.
+fn corrected_embedding(adata: &AnnData, key: &str) -> PyResult<PyCorrectedResult> {
+    let rows = adata.get_obsm(key).ok_or_else(|| {
+        pyo3::exceptions::PyRuntimeError::new_err(format!("no embedding {key:?} was produced"))
+    })?;
+    let (n_obs, n_vars) = adata.shape();
+    Ok(PyCorrectedResult {
+        corrected: rows.concat(),
+        n_obs,
+        n_vars,
+    })
+}
+
 // ---------------------------------------------------------------------------
 // Result classes
 // ---------------------------------------------------------------------------
@@ -228,14 +253,14 @@ fn neighbors(
     n_neighbors: usize,
     metric: &str,
 ) -> PyResult<PyNeighborsResult> {
-    let mut adata = build_adata(data, n_features)?;
+    let mut adata = build_adata_with_embedding(data, n_features)?;
     let dist_metric = match metric {
         "cosine" => DistanceMetric::Cosine,
         _ => DistanceMetric::Euclidean,
     };
     let config = NeighborsConfig {
         n_neighbors,
-        n_pcs: 0,
+        n_pcs: n_features, // all dimensions of the input
         metric: dist_metric,
         seed: 42,
     };
@@ -361,7 +386,7 @@ fn extract_cluster_labels(adata: &AnnData) -> PyResult<PyClusterResult> {
 // Trajectory
 // ---------------------------------------------------------------------------
 
-/// Compute a diffusion map embedding.
+/// Compute a diffusion map embedding from a graph of the 15 nearest neighbors.
 ///
 /// Returns a PyDiffusionResult with per-cell components and eigenvalues.
 #[pyfunction]
@@ -371,7 +396,12 @@ fn diffusion_map(
     n_features: usize,
     n_components: usize,
 ) -> PyResult<PyDiffusionResult> {
-    let mut adata = build_adata(data, n_features)?;
+    let mut adata = build_adata_with_embedding(data, n_features)?;
+    let graph = NeighborsConfig {
+        n_pcs: n_features,
+        ..Default::default()
+    };
+    cyanea_omics::sc_cluster::neighbors(&mut adata, &graph).into_pyresult()?;
     let config = DiffusionConfig {
         n_components,
         alpha: 1.0,
@@ -549,9 +579,9 @@ fn filter_markers(
 // Integration
 // ---------------------------------------------------------------------------
 
-/// Run Harmony batch correction.
+/// Run Harmony batch correction on an embedding, usually PCA coordinates.
 ///
-/// Returns a PyCorrectedResult with the corrected expression matrix.
+/// Returns a PyCorrectedResult with the corrected embedding.
 #[pyfunction]
 #[pyo3(signature = (data, n_features, batch, n_clusters=None))]
 fn harmony(
@@ -560,7 +590,7 @@ fn harmony(
     batch: Vec<String>,
     n_clusters: Option<usize>,
 ) -> PyResult<PyCorrectedResult> {
-    let mut adata = build_adata(data, n_features)?;
+    let mut adata = build_adata_with_embedding(data, n_features)?;
     adata.add_obs("batch", batch).into_pyresult()?;
     let config = HarmonyConfig {
         batch_key: "batch".to_string(),
@@ -570,12 +600,7 @@ fn harmony(
         max_iter: 10,
     };
     cyanea_omics::sc_integrate::harmony(&mut adata, &config).into_pyresult()?;
-    let (n_obs, n_vars) = adata.shape();
-    Ok(PyCorrectedResult {
-        corrected: adata.x().to_flat_row_major(),
-        n_obs,
-        n_vars,
-    })
+    corrected_embedding(&adata, "X_pca_harmony")
 }
 
 /// Run ComBat batch correction.
@@ -598,9 +623,9 @@ fn combat(data: Vec<f64>, n_features: usize, batch: Vec<String>) -> PyResult<PyC
     })
 }
 
-/// Run MNN batch correction.
+/// Run MNN batch correction on an embedding, usually PCA coordinates.
 ///
-/// Returns a PyCorrectedResult with the corrected expression matrix.
+/// Returns a PyCorrectedResult with the corrected embedding.
 #[pyfunction]
 #[pyo3(signature = (data, n_features, batch, k=20))]
 fn mnn_correct(
@@ -609,7 +634,7 @@ fn mnn_correct(
     batch: Vec<String>,
     k: usize,
 ) -> PyResult<PyCorrectedResult> {
-    let mut adata = build_adata(data, n_features)?;
+    let mut adata = build_adata_with_embedding(data, n_features)?;
     adata.add_obs("batch", batch).into_pyresult()?;
     let config = MnnConfig {
         batch_key: "batch".to_string(),
@@ -618,12 +643,7 @@ fn mnn_correct(
         cos_norm: true,
     };
     cyanea_omics::sc_integrate::mnn_correct(&mut adata, &config).into_pyresult()?;
-    let (n_obs, n_vars) = adata.shape();
-    Ok(PyCorrectedResult {
-        corrected: adata.x().to_flat_row_major(),
-        n_obs,
-        n_vars,
-    })
+    corrected_embedding(&adata, "X_mnn")
 }
 
 // ---------------------------------------------------------------------------

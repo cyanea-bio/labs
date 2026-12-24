@@ -827,6 +827,21 @@ fn build_adata(
     AnnData::new(MatrixData::Dense(rows), obs_names, var_names).map_err(|e| e.to_string())
 }
 
+/// Like [`build_adata`], and also stores the rows as the embedding `X_pca`.
+///
+/// The neighbor, trajectory and integration methods read the embedding, not the
+/// expression matrix. The caller passes the space to work in, usually PCA
+/// coordinates.
+fn build_adata_with_embedding(
+    data: &[f64],
+    n_features: usize,
+) -> Result<cyanea_omics::single_cell::AnnData, String> {
+    let mut adata = build_adata(data, n_features)?;
+    let rows = data.chunks(n_features).map(|c| c.to_vec()).collect();
+    adata.add_obsm("X_pca", rows).map_err(|e| e.to_string())?;
+    Ok(adata)
+}
+
 /// Normalize cells to a target sum and optionally log-transform.
 ///
 /// `data_json`: flat row-major JSON array of f64.
@@ -995,7 +1010,7 @@ pub fn sc_neighbors(
         Ok(d) => d,
         Err(e) => return wasm_err(e),
     };
-    let mut adata = match build_adata(&data, n_features) {
+    let mut adata = match build_adata_with_embedding(&data, n_features) {
         Ok(a) => a,
         Err(e) => return wasm_err(e),
     };
@@ -1005,7 +1020,7 @@ pub fn sc_neighbors(
     };
     let config = NeighborsConfig {
         n_neighbors,
-        n_pcs: 0, // use raw data
+        n_pcs: n_features, // all dimensions of the input
         metric: dist_metric,
         seed: 42,
     };
@@ -1138,7 +1153,7 @@ fn sc_cluster_impl(neighbors_json: &str, resolution: f64, use_leiden: bool) -> S
     }
 }
 
-/// Compute a diffusion map embedding.
+/// Compute a diffusion map embedding from a graph of the 15 nearest neighbors.
 ///
 /// `data_json`: flat row-major JSON array of f64.
 /// `n_features`: number of genes (columns).
@@ -1146,15 +1161,23 @@ fn sc_cluster_impl(neighbors_json: &str, resolution: f64, use_leiden: bool) -> S
 /// Output: JSON `JsDiffusionResult`.
 #[cfg_attr(feature = "wasm", wasm_bindgen)]
 pub fn sc_diffusion_map(data_json: &str, n_features: usize, n_components: usize) -> String {
+    use cyanea_omics::sc_cluster::{neighbors, NeighborsConfig};
     use cyanea_omics::sc_trajectory::{diffusion_map, DiffusionConfig};
     let data = match parse_f64_array(data_json) {
         Ok(d) => d,
         Err(e) => return wasm_err(e),
     };
-    let mut adata = match build_adata(&data, n_features) {
+    let mut adata = match build_adata_with_embedding(&data, n_features) {
         Ok(a) => a,
         Err(e) => return wasm_err(e),
     };
+    let graph = NeighborsConfig {
+        n_pcs: n_features,
+        ..Default::default()
+    };
+    if let Err(e) = neighbors(&mut adata, &graph) {
+        return wasm_err(e);
+    }
     let config = DiffusionConfig {
         n_components,
         alpha: 1.0,
@@ -1378,10 +1401,10 @@ pub fn sc_filter_markers(markers_json: &str, log2fc: f64, min_pct: f64, padj: f6
     wasm_ok(&JsMarkerResult { markers: filtered })
 }
 
-/// Run Harmony batch correction.
+/// Run Harmony batch correction on an embedding.
 ///
-/// `data_json`: flat row-major JSON array of f64.
-/// `n_features`: number of genes (columns).
+/// `data_json`: flat row-major JSON array of f64, usually PCA coordinates.
+/// `n_features`: number of embedding dimensions (columns).
 /// `batch_json`: JSON array of batch label strings (one per cell).
 /// `n_clusters`: optional number of clusters for Harmony.
 /// Output: JSON `JsHarmonyResult`.
@@ -1397,7 +1420,7 @@ pub fn sc_harmony(
         Ok(d) => d,
         Err(e) => return wasm_err(e),
     };
-    let mut adata = match build_adata(&data, n_features) {
+    let mut adata = match build_adata_with_embedding(&data, n_features) {
         Ok(a) => a,
         Err(e) => return wasm_err(e),
     };
@@ -1422,7 +1445,10 @@ pub fn sc_harmony(
     if let Err(e) = harmony(&mut adata, &config) {
         return wasm_err(e);
     }
-    let corrected = adata.x().to_flat_row_major();
+    let corrected = match adata.get_obsm("X_pca_harmony") {
+        Some(rows) => rows.concat(),
+        None => return wasm_err("harmony did not produce an embedding"),
+    };
     let (n_obs, n_vars) = adata.shape();
     wasm_ok(&JsHarmonyResult {
         corrected,
@@ -1847,5 +1873,76 @@ mod tests {
             }
         }
         neighbors
+    }
+
+    /// Two groups of 10 cells far apart, in 3 dimensions. Odd cells carry a
+    /// batch offset in the last dimension.
+    fn two_groups() -> (String, String) {
+        let mut data = Vec::new();
+        let mut batch = Vec::new();
+        for i in 0..20 {
+            let group = if i < 10 { 0.0 } else { 10.0 };
+            let jitter = (i % 10) as f64 * 0.1;
+            let offset = (i % 2) as f64 * 2.0;
+            data.extend([group + jitter, group - jitter, offset + 0.5 * jitter]);
+            batch.push(format!("batch{}", i % 2));
+        }
+        (
+            serde_json::to_string(&data).unwrap(),
+            serde_json::to_string(&batch).unwrap(),
+        )
+    }
+
+    fn ok_value(json: &str) -> serde_json::Value {
+        let v: serde_json::Value = serde_json::from_str(json).unwrap();
+        assert!(v["error"].is_null(), "{}", v["error"]);
+        v["ok"].clone()
+    }
+
+    #[test]
+    fn sc_neighbors_stay_within_groups() {
+        let (data, _) = two_groups();
+        let result = ok_value(&sc_neighbors(&data, 3, 4, "euclidean"));
+        let distances = result["distances"].as_array().unwrap();
+        assert_eq!(distances.len(), 20 * 4);
+        for edge in distances {
+            let (i, j) = (edge[0].as_u64().unwrap(), edge[1].as_u64().unwrap());
+            assert_eq!(i < 10, j < 10, "edge {i}-{j} joins the two groups");
+            assert!(edge[2].as_f64().unwrap() > 0.0);
+        }
+    }
+
+    #[test]
+    fn sc_diffusion_map_feeds_dpt() {
+        let (data, _) = two_groups();
+        let json = sc_diffusion_map(&data, 3, 2);
+        let result = ok_value(&json);
+        assert_eq!(result["components"].as_array().unwrap().len(), 20);
+        let dpt = ok_value(&sc_dpt(&result.to_string(), 0));
+        assert_eq!(dpt["pseudotime"].as_array().unwrap().len(), 20);
+    }
+
+    #[test]
+    fn sc_harmony_moves_batches_together() {
+        let (data, batch) = two_groups();
+        let result = ok_value(&sc_harmony(&data, 3, &batch, 2));
+        let corrected: Vec<f64> = serde_json::from_value(result["corrected"].clone()).unwrap();
+        let original: Vec<f64> = serde_json::from_str(&data).unwrap();
+        assert_eq!(corrected.len(), original.len());
+
+        // Distance between the batch means in the dimension with the offset
+        let gap = |values: &[f64]| {
+            let mean = |b: usize| -> f64 {
+                values
+                    .chunks(3)
+                    .skip(b)
+                    .step_by(2)
+                    .map(|c| c[2])
+                    .sum::<f64>()
+                    / 10.0
+            };
+            (mean(1) - mean(0)).abs()
+        };
+        assert!(gap(&corrected) < gap(&original));
     }
 }
