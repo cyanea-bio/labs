@@ -211,7 +211,7 @@ corrected = sc.harmony(pca_data, batch_labels)
 
 ## WASM/TypeScript Bindings (`cyanea-wasm`)
 
-Published as `@cyanea/bio` on npm. The WASM package wraps 10 domain modules with a JSON-based API.
+The package is named `@cyanea/bio` and is built from source; it is not on npm yet. The WASM package wraps 10 domain modules with a JSON-based API.
 
 ### Build
 
