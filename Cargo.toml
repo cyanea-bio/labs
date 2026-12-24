@@ -27,7 +27,7 @@ version = "0.1.1"
 edition = "2021"
 license = "Apache-2.0"
 repository = "https://github.com/cyanea-bio/labs"
-homepage = "https://github.com/cyanea-bio/labs"
+homepage = "https://cyanea.bio/labs"
 rust-version = "1.93"
 
 # Workspace-wide Clippy policy. Members opt in via `[lints] workspace = true`.
