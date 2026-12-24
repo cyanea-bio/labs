@@ -33,7 +33,7 @@ cyanea-stats = "0.1"
 ```
 
 ```rust
-use cyanea_stats::{describe, pearson, t_test_two_sample};
+use cyanea_stats::{correlation::pearson, descriptive::describe, testing::t_test_two_sample};
 
 let stats = describe(&[1.0, 2.0, 3.0, 4.0, 5.0]).unwrap();
 println!("Mean: {}, Median: {}", stats.mean, stats.median);

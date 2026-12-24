@@ -58,17 +58,18 @@ cargo bench -p cyanea-align
 ### From Rust
 
 ```rust
+use cyanea_align::{needleman_wunsch, ScoringMatrix, ScoringScheme};
 use cyanea_seq::DnaSequence;
-use cyanea_align::needleman_wunsch;
-use cyanea_stats::describe;
+use cyanea_stats::descriptive::describe;
 
 // Sequence analysis
-let seq = DnaSequence::new("ATCGATCG").unwrap();
+let seq = DnaSequence::new(b"ATCGATCG").unwrap();
 assert_eq!(seq.gc_content(), 0.5);
 
-// Global alignment
-let result = needleman_wunsch(b"ACGT", b"ACGTT", 1, -1, -2).unwrap();
-println!("{}", result.cigar); // 4=1I
+// Global alignment: match +2, mismatch -1, gap open -5, gap extend -2
+let scoring = ScoringScheme::Simple(ScoringMatrix::new(2, -1, -5, -2).unwrap());
+let result = needleman_wunsch(b"ACGTACGT", b"ACGTGCGT", &scoring).unwrap();
+println!("{} {}", result.score, result.cigar_string()); // 13 4=1X3=
 
 // Descriptive statistics
 let stats = describe(&[1.0, 2.0, 3.0, 4.0, 5.0]).unwrap();
@@ -78,17 +79,18 @@ println!("mean={}, std={:.2}", stats.mean, stats.std_dev);
 ### From Python
 
 ```python
-import cyanea
+from cyanea import align, io, ml
 
 # Align two sequences
-result = cyanea.smith_waterman("ACGTACGT", "CGTAC", 2, -1, -2)
-print(result["score"], result["cigar"])
+result = align.align_dna(b"ACGTACGT", b"CGTAC", mode="local")
+print(result.score, result.cigar_string)
 
 # Parse a VCF file
-variants = cyanea.read_vcf("samples.vcf")
+variants = io.parse_vcf("variants.vcf")
 
-# PCA on a distance matrix
-coords = cyanea.pca([[0,1,2],[1,0,3],[2,3,0]], n_components=2)
+# PCA of 3 samples with 3 features each
+pca = ml.pca([0, 1, 2, 1, 0, 3, 2, 3, 0], n_features=3, n_components=2)
+print(pca.explained_variance_ratio)
 ```
 
 ### From JavaScript / TypeScript

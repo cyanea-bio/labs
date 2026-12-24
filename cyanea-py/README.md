@@ -1,6 +1,6 @@
 # cyanea-py
 
-> Python bindings for the Cyanea bioinformatics ecosystem via PyO3. Installable as `pip install cyanea`.
+> Python bindings for the Cyanea bioinformatics ecosystem via PyO3. Not on PyPI yet; build it with maturin as shown below.
 
 ## What's Inside
 
@@ -39,7 +39,7 @@ print(f"GC: {dna.gc_content():.1%}")
 print(f"RevComp: {dna.reverse_complement()}")
 
 # Alignment
-result = align.align_dna("ACGTACGT", "ACGTGCGT", mode="local")
+result = align.align_dna(b"ACGTACGT", b"ACGTGCGT", mode="local")
 print(f"Score: {result.score}, Identity: {result.identity:.1%}")
 
 # Statistics

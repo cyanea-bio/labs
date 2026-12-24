@@ -20,7 +20,7 @@ cyanea-proteomics = "0.1"
 ```
 
 ```rust
-use cyanea_proteomics::{digest, DigestConfig, Protease};
+use cyanea_proteomics::peptide::{digest, DigestConfig, Protease};
 
 let protein = b"MKWVTFISLLFLFSSAYSRGVFRR";
 let config = DigestConfig {

@@ -141,7 +141,7 @@ from cyanea import seq, align, stats, ml
 dna = seq.DnaSequence(b"ATCGATCG")
 print(dna.gc_content())
 
-result = align.align_dna("ACGT", "ACGTT", mode="local")
+result = align.align_dna(b"ACGT", b"ACGTT", mode="local")
 print(result.score, result.cigar_string)
 
 summary = stats.describe([1.0, 2.0, 3.0, 4.0])
