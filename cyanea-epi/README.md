@@ -16,7 +16,7 @@
 
 ```toml
 [dependencies]
-cyanea-epi = "0.1"
+cyanea-epi = "0.2"
 ```
 
 ```rust

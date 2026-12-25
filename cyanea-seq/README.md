@@ -26,7 +26,7 @@
 
 ```toml
 [dependencies]
-cyanea-seq = { version = "0.1", features = ["minhash"] }
+cyanea-seq = { version = "0.2", features = ["minhash"] }
 ```
 
 ```rust

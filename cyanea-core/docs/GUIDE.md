@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-cyanea-core = { version = "0.1", features = ["std"] }
+cyanea-core = { version = "0.2", features = ["std"] }
 ```
 
 Without the `std` feature, compression and memory-mapped file access are disabled. The core traits, error types, probability types, bitvectors, and Fenwick tree are always available.

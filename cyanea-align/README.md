@@ -25,7 +25,7 @@
 
 ```toml
 [dependencies]
-cyanea-align = "0.1"
+cyanea-align = "0.2"
 ```
 
 ```rust

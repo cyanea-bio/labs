@@ -16,7 +16,7 @@
 
 ```toml
 [dependencies]
-cyanea-meta = "0.1"
+cyanea-meta = "0.2"
 ```
 
 ```rust

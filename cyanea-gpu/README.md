@@ -21,7 +21,7 @@
 
 ```toml
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["metal"] }  # or "cuda" or "wgpu"
+cyanea-gpu = { version = "0.2", features = ["metal"] }  # or "cuda" or "wgpu"
 ```
 
 ```rust

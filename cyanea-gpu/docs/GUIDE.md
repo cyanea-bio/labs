@@ -178,31 +178,31 @@ Configure backends via Cargo feature flags:
 ```toml
 # CPU only (default, no features needed)
 [dependencies]
-cyanea-gpu = "0.1"
+cyanea-gpu = "0.2"
 
 # Apple Metal on macOS
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["metal"] }
+cyanea-gpu = { version = "0.2", features = ["metal"] }
 
 # NVIDIA CUDA
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["cuda"] }
+cyanea-gpu = { version = "0.2", features = ["cuda"] }
 
 # WebGPU (cross-platform: Vulkan, Metal, DX12, WebGPU)
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["wgpu"] }
+cyanea-gpu = { version = "0.2", features = ["wgpu"] }
 
 # Multiple backends (auto_backend picks the best)
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["metal", "cuda", "wgpu"] }
+cyanea-gpu = { version = "0.2", features = ["metal", "cuda", "wgpu"] }
 
 # CPU parallelism with Rayon (no GPU)
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["parallel"] }
+cyanea-gpu = { version = "0.2", features = ["parallel"] }
 
 # Full: all backends + parallelism + serialization
 [dependencies]
-cyanea-gpu = { version = "0.1", features = ["metal", "cuda", "wgpu", "parallel", "serde"] }
+cyanea-gpu = { version = "0.2", features = ["metal", "cuda", "wgpu", "parallel", "serde"] }
 ```
 
 The `auto_backend()` function selects the best available backend at runtime based on compiled features and hardware availability: Metal > CUDA > WebGPU > CPU.

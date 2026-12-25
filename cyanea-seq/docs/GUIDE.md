@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-cyanea-seq = { version = "0.1", features = ["std", "minhash"] }
+cyanea-seq = { version = "0.2", features = ["std", "minhash"] }
 ```
 
 ## DNA/RNA/Protein Sequence Creation

@@ -29,7 +29,7 @@
 
 ```toml
 [dependencies]
-cyanea-phylo = { version = "0.1", features = ["ml"] }
+cyanea-phylo = { version = "0.2", features = ["ml"] }
 ```
 
 ```rust

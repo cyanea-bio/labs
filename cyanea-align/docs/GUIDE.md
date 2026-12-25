@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-cyanea-align = { version = "0.1", features = ["simd"] }
+cyanea-align = { version = "0.2", features = ["simd"] }
 ```
 
 Additional features: `wfa` (wavefront alignment), `metal` (Apple GPU), `cuda` (NVIDIA GPU), `parallel` (Rayon).

@@ -20,7 +20,7 @@ Small, permissively-usable reference data embedded directly in the crate — no 
 
 ```toml
 [dependencies]
-cyanea-datasets = "0.1"
+cyanea-datasets = "0.2"
 ```
 
 ```rust
