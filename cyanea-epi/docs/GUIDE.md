@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-cyanea-epi = { version = "0.1", features = ["std"] }
+cyanea-epi = { version = "0.2", features = ["std"] }
 ```
 
 ## Building a Pileup and Calling Peaks

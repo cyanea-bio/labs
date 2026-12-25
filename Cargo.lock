@@ -863,7 +863,7 @@ checksum = "ef8ae57c4978a2acd8b869ce6b9ca1dfe817bff704c220209fdef2c0b75a01b9"
 
 [[package]]
 name = "cyanea-align"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cudarc",
@@ -886,7 +886,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-chem"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cyanea-core",
@@ -899,7 +899,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "hex",
@@ -914,11 +914,11 @@ dependencies = [
 
 [[package]]
 name = "cyanea-datasets"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "cyanea-epi"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "cyanea-stats",
@@ -928,7 +928,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-gpu"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "criterion",
@@ -943,7 +943,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-io"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arrow",
  "csv",
@@ -969,7 +969,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-meta"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "serde",
@@ -978,7 +978,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-ml"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cyanea-core",
@@ -989,7 +989,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-network"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "serde",
@@ -997,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-omics"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "cyanea-ml",
@@ -1012,7 +1012,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-phylo"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "cyanea-ml",
@@ -1023,7 +1023,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-proteomics"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-core",
  "serde",
@@ -1032,7 +1032,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-py"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-align",
  "cyanea-chem",
@@ -1050,7 +1050,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-seq"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cyanea-core",
@@ -1062,7 +1062,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-stats"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cyanea-core",
@@ -1074,7 +1074,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-struct"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "criterion",
  "cyanea-core",
@@ -1087,7 +1087,7 @@ dependencies = [
 
 [[package]]
 name = "cyanea-wasm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cyanea-align",
  "cyanea-chem",

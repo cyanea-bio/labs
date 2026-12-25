@@ -16,7 +16,7 @@
 
 ```toml
 [dependencies]
-cyanea-network = "0.1"
+cyanea-network = "0.2"
 ```
 
 ```rust

@@ -1,6 +1,6 @@
 {
   "name": "@cyanea/bio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Bioinformatics toolkit for the browser -- sequence analysis, alignment, statistics, chemistry, structural biology, and phylogenetics powered by Rust/WASM",
   "license": "Apache-2.0",
   "repository": {
