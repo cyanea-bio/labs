@@ -11,6 +11,15 @@ use cyanea_core::{CyaneaError, Result};
 
 // ── Xorshift64 PRNG ────────────────────────────────────────────────────────
 
+/// Spread a seed over all 64 bits (SplitMix64). Xorshift returns values close to zero right after a small
+/// seed, which would throw the first draws far off.
+fn mix_seed(seed: u64) -> u64 {
+    let mut z = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (z ^ (z >> 31)).max(1)
+}
+
 /// Minimal xorshift64 PRNG for reproducible simulations without external deps.
 struct Xorshift64 {
     state: u64,
@@ -19,7 +28,7 @@ struct Xorshift64 {
 impl Xorshift64 {
     fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 1 } else { seed },
+            state: mix_seed(seed),
         }
     }
 
@@ -287,6 +296,23 @@ pub fn bootstrap_null(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wright_fisher_first_generation_is_unbiased_for_small_seeds() {
+        // Binomial(200, 0.1) has mean 20 and standard deviation 4.2.
+        let n = 200;
+        let (mut sum, mut far) = (0.0, 0);
+        for seed in 0..n {
+            let freq = wright_fisher(100, 0.1, 1, seed).unwrap().final_freq;
+            sum += freq;
+            if (freq - 0.1).abs() > 4.0 * 0.0212 {
+                far += 1;
+            }
+        }
+        let mean = sum / n as f64;
+        assert!((mean - 0.1).abs() < 0.006, "mean {mean}");
+        assert_eq!(far, 0, "draws more than four standard deviations away");
+    }
 
     #[test]
     fn wf_zero_freq_stays_zero() {

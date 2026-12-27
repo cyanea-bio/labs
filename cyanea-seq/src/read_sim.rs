@@ -62,15 +62,23 @@ pub struct SimulatedRead {
 // Private Xorshift64 PRNG
 // ---------------------------------------------------------------------------
 
+/// Spread a seed over all 64 bits (SplitMix64). Xorshift returns values close to zero right after a small
+/// seed, which would throw the first draws far off.
+fn mix_seed(seed: u64) -> u64 {
+    let mut z = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (z ^ (z >> 31)).max(1)
+}
+
 struct Xorshift64 {
     state: u64,
 }
 
 impl Xorshift64 {
     fn new(seed: u64) -> Self {
-        // Avoid the all-zero fixed point.
         Self {
-            state: if seed == 0 { 1 } else { seed },
+            state: mix_seed(seed),
         }
     }
 
