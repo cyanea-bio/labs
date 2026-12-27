@@ -17,7 +17,7 @@
 
 ```toml
 [dependencies]
-cyanea-struct = "0.1"
+cyanea-struct = "0.2"
 ```
 
 ```rust

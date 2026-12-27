@@ -31,7 +31,7 @@
 
 ```toml
 [dependencies]
-cyanea-chem = "0.1"
+cyanea-chem = "0.2"
 ```
 
 ```rust

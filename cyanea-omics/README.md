@@ -32,7 +32,7 @@
 
 ```toml
 [dependencies]
-cyanea-omics = { version = "0.1", features = ["zarr"] }
+cyanea-omics = { version = "0.2", features = ["zarr"] }
 ```
 
 ```rust

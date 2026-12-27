@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-cyanea-meta = { version = "0.1", features = ["std"] }
+cyanea-meta = { version = "0.2", features = ["std"] }
 ```
 
 ## Building a Taxonomy and Classifying Reads

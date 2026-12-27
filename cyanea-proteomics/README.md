@@ -16,7 +16,7 @@
 
 ```toml
 [dependencies]
-cyanea-proteomics = "0.1"
+cyanea-proteomics = "0.2"
 ```
 
 ```rust

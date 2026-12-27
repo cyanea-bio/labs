@@ -11,7 +11,7 @@ keywords = ["bioinformatics", "network", "pathway", "graph", "ppi"]
 categories = ["science"]
 
 [dependencies]
-cyanea-core = { path = "../cyanea-core", version = "0.1.0" }
+cyanea-core = { path = "../cyanea-core", version = "0.2.0" }
 serde = { workspace = true, optional = true }
 
 [features]

@@ -24,7 +24,7 @@
 
 ```toml
 [dependencies]
-cyanea-io = { version = "0.1", features = ["vcf", "bed", "sam"] }
+cyanea-io = { version = "0.2", features = ["vcf", "bed", "sam"] }
 ```
 
 ```rust

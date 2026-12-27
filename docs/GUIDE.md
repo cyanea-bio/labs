@@ -10,10 +10,10 @@ Parse FASTQ reads, trim adapters, align to a reference, and extract variant posi
 
 ```toml
 [dependencies]
-cyanea-seq = "0.1"
-cyanea-align = "0.1"
-cyanea-io = { version = "0.1", features = ["sam", "vcf"] }
-cyanea-omics = "0.1"
+cyanea-seq = "0.2"
+cyanea-align = "0.2"
+cyanea-io = { version = "0.2", features = ["sam", "vcf"] }
+cyanea-omics = "0.2"
 ```
 
 ```rust
@@ -62,8 +62,8 @@ Load a count matrix, normalize, find highly variable genes, reduce dimensions, c
 
 ```toml
 [dependencies]
-cyanea-omics = { version = "0.1", features = ["single-cell"] }
-cyanea-ml = "0.1"
+cyanea-omics = { version = "0.2", features = ["single-cell"] }
+cyanea-ml = "0.2"
 ```
 
 ```rust
@@ -108,7 +108,7 @@ Parse a molecule from SMILES, compute properties, generate fingerprints, assess 
 
 ```toml
 [dependencies]
-cyanea-chem = "0.1"
+cyanea-chem = "0.2"
 ```
 
 ```rust
@@ -160,8 +160,8 @@ Build a multiple sequence alignment, construct a distance matrix, build a tree w
 
 ```toml
 [dependencies]
-cyanea-align = "0.1"
-cyanea-phylo = { version = "0.1", features = ["ml"] }
+cyanea-align = "0.2"
+cyanea-phylo = { version = "0.2", features = ["ml"] }
 ```
 
 ```rust
@@ -216,8 +216,8 @@ Parse a VCF file, compute allele frequencies, test for Hardy-Weinberg equilibriu
 
 ```toml
 [dependencies]
-cyanea-io = { version = "0.1", features = ["vcf"] }
-cyanea-stats = "0.1"
+cyanea-io = { version = "0.2", features = ["vcf"] }
+cyanea-stats = "0.2"
 ```
 
 ```rust
@@ -270,9 +270,9 @@ Compute alpha diversity, build a distance matrix, run PCoA ordination, test for 
 
 ```toml
 [dependencies]
-cyanea-stats = "0.1"
-cyanea-ml = "0.1"
-cyanea-phylo = { version = "0.1", features = ["ml"] }
+cyanea-stats = "0.2"
+cyanea-ml = "0.2"
+cyanea-phylo = { version = "0.2", features = ["ml"] }
 ```
 
 ```rust
@@ -327,8 +327,8 @@ Build a taxonomy, classify reads, profile community composition, compute diversi
 
 ```toml
 [dependencies]
-cyanea-meta = "0.1"
-cyanea-seq = "0.1"
+cyanea-meta = "0.2"
+cyanea-seq = "0.2"
 ```
 
 ```rust
@@ -388,7 +388,7 @@ Build signal tracks, call peaks, discover motifs, learn chromatin states, and ru
 
 ```toml
 [dependencies]
-cyanea-epi = "0.1"
+cyanea-epi = "0.2"
 ```
 
 ```rust
@@ -556,7 +556,7 @@ Build biological networks, compute centrality and community structure, infer gen
 
 ```toml
 [dependencies]
-cyanea-network = "0.1"
+cyanea-network = "0.2"
 ```
 
 ```rust
@@ -635,7 +635,7 @@ Analyze PacBio HiFi and Oxford Nanopore long reads: compute read statistics, sel
 
 ```toml
 [dependencies]
-cyanea-seq = "0.1"
+cyanea-seq = "0.2"
 ```
 
 ```rust
@@ -741,7 +741,7 @@ Use `cyanea-datasets` to get pre-built sample data for prototyping and testing. 
 
 ```toml
 [dependencies]
-cyanea-datasets = "0.1"
+cyanea-datasets = "0.2"
 ```
 
 ```rust
@@ -792,7 +792,7 @@ Access 16 structured protocol templates (10 wet lab, 6 dry lab) for common bioin
 
 ```toml
 [dependencies]
-cyanea-datasets = "0.1"
+cyanea-datasets = "0.2"
 ```
 
 ```rust
@@ -852,7 +852,7 @@ Classify variants using ACMG/AMP guidelines, match against ClinVar, call pharmac
 
 ```toml
 [dependencies]
-cyanea-omics = "0.1"
+cyanea-omics = "0.2"
 ```
 
 ```rust
@@ -918,7 +918,7 @@ Analyze spatial transcriptomics data: load platform-specific data (Visium, MERFI
 
 ```toml
 [dependencies]
-cyanea-omics = "0.1"
+cyanea-omics = "0.2"
 ```
 
 ```rust
@@ -984,8 +984,8 @@ Parse microarray data files (Affymetrix CEL, GenePix GPR, Illumina IDAT), normal
 
 ```toml
 [dependencies]
-cyanea-io = "0.1"
-cyanea-omics = "0.1"
+cyanea-io = "0.2"
+cyanea-omics = "0.2"
 ```
 
 ```rust
@@ -1055,7 +1055,7 @@ Parse FCS files (versions 2.0, 3.0, 3.1), inspect parameter metadata, extract ch
 
 ```toml
 [dependencies]
-cyanea-io = "0.1"
+cyanea-io = "0.2"
 ```
 
 ```rust
@@ -1104,7 +1104,7 @@ Identify metabolites by exact mass matching, generate theoretical isotope patter
 
 ```toml
 [dependencies]
-cyanea-chem = "0.1"
+cyanea-chem = "0.2"
 ```
 
 ```rust
@@ -1163,7 +1163,7 @@ Score guide RNAs (Rule Set 2 and CFD), search for off-targets with mismatches, r
 
 ```toml
 [dependencies]
-cyanea-omics = "0.1"
+cyanea-omics = "0.2"
 ```
 
 ```rust
@@ -1232,7 +1232,7 @@ Parse Hi-C contact data, build contact matrices with ICE/KR balancing, call TADs
 
 ```toml
 [dependencies]
-cyanea-omics = "0.1"
+cyanea-omics = "0.2"
 ```
 
 ```rust

@@ -29,7 +29,7 @@
 
 ```toml
 [dependencies]
-cyanea-stats = "0.1"
+cyanea-stats = "0.2"
 ```
 
 ```rust
